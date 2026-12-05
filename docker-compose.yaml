@@ -1,8 +1,9 @@
-name: parse_hub_bot
+name: megumin-parse-bot
 
 services:
   bot:
-    image: ghcr.io/z-mio/parse_hub_bot:latest
+    build: .
+    image: megumin-parse-bot:local
     restart: unless-stopped
     env_file:
       - .env

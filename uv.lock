@@ -1672,7 +1672,7 @@ wheels = [
 ]
 
 [[package]]
-name = "parsehubbot"
+name = "megumin-parse-bot"
 version = "0.1.0"
 source = { virtual = "." }
 dependencies = [

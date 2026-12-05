@@ -70,7 +70,7 @@
 4ab3bb20832a: Ajouter {kind} de {name}
 4e9ce9dfe13d: Masquer le titre
 4fb5f29ee802: Veuillez ajouter un lien ou répondre à un message
-4fbdbeb0f163: '
+4020d42e2010: '
 
 
   >**Pour garantir une expérience utilisateur optimale, une limitation de débit est
@@ -82,7 +82,7 @@
   la limitation globale de débit de l''API Telegram.
 
 
-  **Code source : [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **Code source : [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 5066c3cded7f: 'https://x.com/i/status/123
 
   ==Écrivez ici le texte=='
@@ -139,7 +139,7 @@
 8a8672da4ab7: Option de configuration non prise en charge
 8dc878e08cd6: Envoyez un lien de partage pour l'analyse
 8f555aa82c87: Lien original
-928c258e7aae: '**Envoyez un lien de partage pour analyse**
+43f68e89c9a5: '**Envoyez un lien de partage pour analyse**
 
 
   **Plateformes prises en charge :**
@@ -168,7 +168,7 @@
   </blockquote>
 
 
-  **Code source: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **Code source: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 945599b91845: Désactiver la progression de l'analyse
 95451f30604f: '{ago} succès'
 95b351c86267: Éditer

@@ -3,3 +3,9 @@
 data
 downloads
 logs
+.git
+.env.*
+*.session
+*.session-journal
+**/__pycache__
+.pytest_cache

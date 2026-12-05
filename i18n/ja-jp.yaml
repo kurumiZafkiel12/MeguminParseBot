@@ -60,7 +60,7 @@
 4ab3bb20832a: '{name} の{kind} を追加'
 4e9ce9dfe13d: タイトルを非表示
 4fb5f29ee802: リンクを追加するか、メッセージに返信してください。
-4fbdbeb0f163: '
+4020d42e2010: '
 
 
   >**すべてのユーザーの使用体験を保障するため、現在レート制限が有効になっています**
@@ -69,7 +69,7 @@
   >本プロジェクトはオープンソースプロジェクトです。高頻度または大量の解析が必要な場合は、Telegram APIのグローバルレート制限を回避するために、インスタンスを自分でデプロイすることをお勧めします。
 
 
-  **オープンソースはこちら: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **オープンソースはこちら: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 5066c3cded7f: 'https://x.com/i/status/123
 
   ==ここにコピーを書いてください=='
@@ -120,7 +120,7 @@
 8a8672da4ab7: サポートされていない設定項目
 8dc878e08cd6: 解析のために共有リンクを送信
 8f555aa82c87: 元リンク
-928c258e7aae: '**解析のために共有リンクを送信してください**
+43f68e89c9a5: '**解析のために共有リンクを送信してください**
 
 
   **対応プラットフォーム:**
@@ -149,7 +149,7 @@
   </blockquote>
 
 
-  **オープンソース: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **オープンソース: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 945599b91845: 解析進行状況を無効にする
 95451f30604f: '{ago} 成功'
 95b351c86267: 編集

@@ -1,35 +1,11 @@
-<div align="center">
+# 慧慧 · MeguminParseBot
 
-# 🔗 ParseHubBot
+A multi-platform Telegram link parsing bot.
 
-**Telegram Multi-Platform Content Parsing Bot**
+[简体中文](README.md)
 
-<p align="center">
-  <a href="https://github.com/z-mio/Parse_Hub_Bot/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/z-mio/Parse_Hub_Bot?style=flat-square&color=5D6D7E" alt="License">
-  </a>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Python-3.12+-blue?style=flat-square&logo=python&logoColor=white" alt="Python">
-  </a>
-  <a href="https://t.me/ParseHubot">
-    <img src="https://img.shields.io/badge/Telegram-Bot-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Bot">
-  </a>
-  <a href="https://github.com/astral-sh/uv">
-    <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json&style=flat-square" alt="uv">
-  </a>
-</p>
-
-[简体中文](README.md) | English
-
-[**🤖 Live Demo**](https://t.me/ParseHubot) ·
-[**📚 Related Project**](https://github.com/z-mio/ParseHub) ·
-[**🐛 Report an Issue**](https://github.com/z-mio/Parse_Hub_Bot/issues)
-
-</div>
-
----
-
-> Official bot: [@ParseHubot](https://t.me/ParseHubot)
+Inspired by Megumin from KonoSuba. The Telegram display name is 慧慧.
+Based on [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88faa9a790cab3cef78d61c5f2f252) by 梓澪, under the [MIT License](LICENSE).
 
 ## ✨ Features
 
@@ -73,33 +49,35 @@
 
 > 🔧 More platforms are being added continuously...
 
-## 🚀 Quick Start
+## 🚀 Quick start
 
-### 🐳 Run with Docker (recommended)
+1. In [BotFather](https://t.me/BotFather), use `/newbot`. Set the display name to 慧慧 and choose an available username ending in `bot`.
+2. Obtain `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org).
+3. Clone the repo, copy `.env.exa` to `.env`, then enter `BOT_TOKEN`, `API_ID`, and `API_HASH`. Set `ADMIN_IDS` if you want to use `/admin`.
 
-```bash
-mkdir parse_hub_bot && cd parse_hub_bot
-
-docker run -d \
-  --restart=always \
-  -e API_ID=YOUR_API_ID \
-  -e API_HASH=YOUR_API_HASH \
-  -e BOT_TOKEN=YOUR_BOT_TOKEN \
-  -e ADMIN_IDS=YOUR_TG_USER_ID \
-  -v ./logs:/app/logs \
-  -v ./data:/app/data \
-  --name parse-hub-bot \
-  ghcr.io/z-mio/parse_hub_bot:latest
-```
-
-### 💻 Run from Source
+### Docker Compose
 
 ```bash
-uv sync
-uv run bot.py
+git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git
+cd MeguminParseBot
+cp .env.exa .env
+# Edit .env before starting the bot.
+docker compose up -d --build
+docker compose logs -f bot
 ```
 
----
+In PowerShell, use `Copy-Item .env.exa .env`. Compose builds the current checkout and stores the database, session, and logs in Docker volumes.
+
+### Run from source
+
+Install uv and put `ffmpeg` and `ffprobe` on PATH. YouTube parsing may also require Deno. After filling in `.env`, run:
+
+```bash
+uv sync --locked --python 3.12
+uv run --locked bot.py
+```
+
+Send `/start` or a public link from a supported platform to test the bot. Enable inline mode with `/setinline` in BotFather to use `@BotUsername <link>`.
 
 ## ⚙️ Configuration
 

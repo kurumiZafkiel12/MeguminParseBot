@@ -68,11 +68,11 @@
 4ab3bb20832a: Adicionar {kind} de {name}
 4e9ce9dfe13d: Ocultar título
 4fb5f29ee802: Por favor, adicione um link ou responda a uma mensagem
-4fbdbeb0f163: '\n\n>**Para garantir a experiência de uso de todos os usuários, o limite
+4020d42e2010: '\n\n>**Para garantir a experiência de uso de todos os usuários, o limite
   de taxa está atualmente ativado**\n\n>Este projeto é de código aberto. Se houver
   necessidade de análise frequente ou em lote, recomenda-se implantar sua própria
   instância para evitar acionar o limite global de taxa da API do Telegram\n\n**Código
-  aberto disponível em: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  aberto disponível em: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 5066c3cded7f: 'https://x.com/i/status/123
 
   ==Escreva o texto aqui=='
@@ -129,7 +129,7 @@
 8a8672da4ab7: Opção de configuração não suportada
 8dc878e08cd6: Envie o link para compartilhar para análise
 8f555aa82c87: Link original
-928c258e7aae: '**Envie um link de compartilhamento para análise**
+43f68e89c9a5: '**Envie um link de compartilhamento para análise**
 
 
   **Plataformas suportadas:**
@@ -158,7 +158,7 @@
   </blockquote>
 
 
-  **Código aberto disponível em: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **Código aberto disponível em: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 945599b91845: Desativar progresso de análise
 95451f30604f: '{ago} sucesso'
 95b351c86267: Editar

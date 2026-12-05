@@ -67,11 +67,12 @@ def build_start_text() -> LocaleContent:
         f"/cfg <频道用户名/链接/id> - 频道配置\n"
         f"/ocfg - 旧版配置菜单\n"
         f"</blockquote>\n\n"
-        f"**开源地址: [GitHub](https://github.com/z-mio/parse_hub_bot)**"
+        f"**开源地址: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**"
     )
 
 
-GITHUB_REPO_URL = "https://github.com/z-mio/parse_hub_bot"
+BOT_DISPLAY_NAME = "慧慧"
+GITHUB_REPO_URL = "https://github.com/kurumiZafkiel12/MeguminParseBot"
 
 
 def _r(value: object) -> RichText:
@@ -149,6 +150,7 @@ def build_help_rich_message(lang: str) -> InputRichMessage:
 
     return InputRichMessage(
         blocks=[
+            InputRichBlockParagraph(text=_r(RichTextBold(_r(BOT_DISPLAY_NAME)))),
             InputRichBlockParagraph(text=_r(t_("发送分享链接以进行解析")[lang])),
             InputRichBlockDetails(
                 summary=_r(t_("支持的平台")[lang]),

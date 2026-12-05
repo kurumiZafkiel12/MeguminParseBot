@@ -1,36 +1,11 @@
-<div align="center">
+# 慧慧 · MeguminParseBot
 
-# 🔗 ParseHubBot
+Telegram 多平台链接解析机器人。
 
-**Telegram 多平台聚合解析机器人**
-
-<p align="center">
-  <a href="https://github.com/z-mio/Parse_Hub_Bot/blob/main/LICENSE">
-    <img src="https://img.shields.io/github/license/z-mio/Parse_Hub_Bot?style=flat-square&color=5D6D7E" alt="License">
-  </a>
-  <a href="https://www.python.org/">
-    <img src="https://img.shields.io/badge/Python-3.12+-blue?style=flat-square&logo=python&logoColor=white" alt="Python">
-  </a>
-  <a href="https://t.me/ParseHubot">
-    <img src="https://img.shields.io/badge/Telegram-Bot-2CA5E0?style=flat-square&logo=telegram&logoColor=white" alt="Telegram Bot">
-  </a>
-  <a href="https://github.com/astral-sh/uv">
-    <img src="https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/astral-sh/uv/main/assets/badge/v0.json&style=flat-square" alt="uv">
-  </a>
-</p>
-
-简体中文 |
 [English](README.en.md)
 
-[**🤖 实例演示**](https://t.me/ParseHubot) ·
-[**📚 相关项目**](https://github.com/z-mio/ParseHub) ·
-[**🐛 问题反馈**](https://github.com/z-mio/Parse_Hub_Bot/issues)
-
-</div>
-
----
-
-> 官方实例：[@ParseHubot](https://t.me/ParseHubot)
+名字取自《为美好的世界献上祝福！》里的惠惠，机器人显示名为「慧慧」。
+本项目基于 [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88faa9a790cab3cef78d61c5f2f252)，由梓澪发起，采用 [MIT 许可证](LICENSE)。
 
 ## ✨ 功能特性
 
@@ -75,31 +50,33 @@
 
 ## 🚀 快速开始
 
-### 🐳 Docker 运行 (推荐)
+1. 向 [BotFather](https://t.me/BotFather) 发送 `/newbot`，显示名填写「慧慧」，用户名选择 Telegram 尚未占用且以 `bot` 结尾的名称。
+2. 在 [my.telegram.org](https://my.telegram.org) 获取 `API_ID` 和 `API_HASH`。
+3. 克隆仓库，将 `.env.exa` 复制为 `.env`，在 `.env` 中填写 `BOT_TOKEN`、`API_ID` 和 `API_HASH`。可选填 `ADMIN_IDS` 以启用 `/admin`。
+
+### Docker Compose
 
 ```bash
-mkdir parse_hub_bot && cd parse_hub_bot
-
-docker run -d \
-  --restart=always \
-  -e API_ID=你的API_ID \
-  -e API_HASH=你的API_HASH \
-  -e BOT_TOKEN=你的BOT_TOKEN \
-  -e ADMIN_IDS=你的TG用户ID \
-  -v ./logs:/app/logs \
-  -v ./data:/app/data \
-  --name parse-hub-bot \
-  ghcr.io/z-mio/parse_hub_bot:latest
+git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git
+cd MeguminParseBot
+cp .env.exa .env
+# 编辑 .env 后再启动
+docker compose up -d --build
+docker compose logs -f bot
 ```
 
-### 💻 源码运行
+在 PowerShell 中可用 `Copy-Item .env.exa .env`。Compose 从仓库构建当前版本，并用 Docker 卷保存数据库、会话和日志。
+
+### 源码运行
+
+安装 uv，并确保 `ffmpeg` 和 `ffprobe` 在 PATH 中。YouTube 解析还可能需要 Deno。填写 `.env` 后运行：
 
 ```bash
-uv sync
-uv run bot.py
+uv sync --locked --python 3.12
+uv run --locked bot.py
 ```
 
----
+启动后私聊「慧慧」，发送 `/start` 或一个支持平台的公开链接。要使用 `@机器人用户名 链接`，先在 BotFather 里通过 `/setinline` 开启内联模式。
 
 ## ⚙️ 配置说明
 

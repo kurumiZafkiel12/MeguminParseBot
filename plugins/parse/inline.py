@@ -44,6 +44,7 @@ from i18n import t_
 from log import logger
 from plugins.filters import platform_filter
 from plugins.helpers import (
+    BOT_DISPLAY_NAME,
     build_caption,
     build_caption_by_str,
     build_start_text,
@@ -95,10 +96,11 @@ async def inline_parse_tip(_: Client, inline_query: InlineQuery) -> None:
     _t = t_[lang]
     results: list[InlineQueryResult] = [
         InlineQueryResultArticle(
-            title=_t("聚合解析"),
+            title=f"{BOT_DISPLAY_NAME} · {_t('聚合解析')}",
             description=_t("请在聊天框输入链接"),
             input_message_content=InputTextMessageContent(
-                build_start_text()[lang], link_preview_options=LinkPreviewOptions(is_disabled=True)
+                f"**{BOT_DISPLAY_NAME}**\n\n{build_start_text()[lang]}",
+                link_preview_options=LinkPreviewOptions(is_disabled=True),
             ),
             thumb_url=SEARCH_ICON,
         )

@@ -5,3 +5,8 @@
 .env
 *.session
 /data
+.env.*
+!.env.exa
+*.session-journal
+__pycache__/
+.pytest_cache/

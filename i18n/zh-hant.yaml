@@ -60,7 +60,7 @@
 4ab3bb20832a: 新增 {name} 的{kind}
 4e9ce9dfe13d: 隱藏標題
 4fb5f29ee802: 請加上連結或回覆一條訊息
-4fbdbeb0f163: '
+4020d42e2010: '
 
 
   >**為保障所有用戶的使用體驗，當前已啟用速率限制**
@@ -69,7 +69,7 @@
   >本項目為開源項目，如有高頻或批量解析需求，建議自行部署實例，以免觸發 Telegram API 全局速率限制
 
 
-  **開源地址: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **開源地址: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 5066c3cded7f: 'https://x.com/i/status/123
 
   ==這裡寫文案=='
@@ -120,7 +120,7 @@
 8a8672da4ab7: 不支援的配置項
 8dc878e08cd6: 發送分享連結以進行解析
 8f555aa82c87: 原連結
-928c258e7aae: '**發送分享鏈接以進行解析**
+43f68e89c9a5: '**發送分享鏈接以進行解析**
 
 
   **支持的平台:**
@@ -149,7 +149,7 @@
   </blockquote>
 
 
-  **開源地址: [GitHub](https://github.com/z-mio/parse_hub_bot)**'
+  **開源地址: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**'
 945599b91845: 禁用解析進度
 95451f30604f: '{ago}成功'
 95b351c86267: 編輯
