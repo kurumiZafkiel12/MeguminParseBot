@@ -11,7 +11,7 @@ Telegram 多平台链接解析机器人。
 
 - 🎬 **多平台解析** — 抖音、B站、YouTube、小红书、Twitter 等 20+ 主流平台一站搞定
 - ⚡ **内联模式** — 在任意聊天窗口输入 `@BotUsername <链接>` 即可解析
-- 👥 **访客模式** — 在任意聊天内 `@BotUsername` 即可解析
+- 👥 **访客模式** — 在支持的聊天中发送 `@BotUsername <链接>`，让慧慧直接回复
 - 🖼️ **Tg 兼容** — 自动转码、长图切割、大视频分段
 - 📦 **多种模式** — 在线预览, 原始文件, 打包下载
 - 🐳 **Docker 部署** — 开箱即用
@@ -77,6 +77,8 @@ uv run --locked bot.py
 ```
 
 启动后私聊「慧慧」，发送 `/start` 或一个支持平台的公开链接。要使用 `@机器人用户名 链接`，先在 BotFather 里通过 `/setinline` 开启内联模式。
+
+要让慧慧在未加入的聊天中作为访客回复，可在 BotFather 小程序的机器人设置中启用 **Guest Mode**。 [Telegram 访客模式说明](https://core.telegram.org/bots/features#guest-bots)
 
 ## ⚙️ 配置说明
 

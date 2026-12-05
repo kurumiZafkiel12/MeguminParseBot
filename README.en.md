@@ -12,7 +12,7 @@ Based on [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88f
 - 🎬 **Multi-platform parsing** — Parse content from 20+ major platforms, including Douyin, Bilibili, YouTube,
   Xiaohongshu, and Twitter
 - ⚡ **Inline mode** — Parse a link from any chat by typing `@BotUsername <link>`
-- 👥 **Guest mode** — Mention `@BotUsername` in any chat to parse, no need to add the bot first
+- 👥 **Guest mode** — Send `@BotUsername <link>` in a supported chat to get a direct reply from the bot
 - 🖼️ **Telegram-ready media** — Automatic transcoding, long-image splitting, and large-video segmentation
 - 📦 **Multiple delivery modes** — Online preview, original file, or packaged download
 - 🐳 **Docker deployment** — Ready to use out of the box
@@ -78,6 +78,8 @@ uv run --locked bot.py
 ```
 
 Send `/start` or a public link from a supported platform to test the bot. Enable inline mode with `/setinline` in BotFather to use `@BotUsername <link>`.
+
+To let the bot reply as a guest in chats it has not joined, turn on **Guest Mode** in the bot's settings in the BotFather Mini App. [Telegram guest mode documentation](https://core.telegram.org/bots/features#guest-bots)
 
 ## ⚙️ Configuration
 
