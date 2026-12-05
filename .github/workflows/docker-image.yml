@@ -1,6 +1,7 @@
 name: Docker image
 
 on:
+  workflow_dispatch:
   push:
     branches: [main]
   release:
@@ -9,6 +10,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: read
       packages: write
