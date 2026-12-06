@@ -72,9 +72,7 @@ Telegram 多平台链接解析机器人。
 
 1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
 2. 登录 Telegram 的开发者页面，在 **API development tools** 获取 `API_ID` 和 `API_HASH`。 [打开 my.telegram.org](https://my.telegram.org)
-3. 在装有 Docker 和 Git 的 Bash 终端克隆仓库并进入目录。
-
-仓库是私有的。如果 Git 提示登录，在 `Username` 输入 `kurumiZafkiel12`，在 `Password` 粘贴你创建的 **GitHub fine-grained personal access token**。创建时将 **Repository access** 限定为 `MeguminParseBot`，并给 **Contents** 设置 **Read-only**。粘贴时终端不会显示字符，按回车即可。 [创建 GitHub Token](https://github.com/settings/personal-access-tokens/new) · [GitHub HTTPS 认证说明](https://docs.github.com/en/get-started/git-basics/about-remote-repositories#cloning-with-https-urls)
+3. 在装有 Docker 和 Git 的 Bash 终端直接克隆公开仓库并进入目录。此步无需登录 GitHub。
 
 ```bash
 git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot

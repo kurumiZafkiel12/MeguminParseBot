@@ -71,9 +71,7 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
 
 1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
 2. Sign in to Telegram's developer portal and use **API development tools** to obtain the API ID and hash. [Open my.telegram.org](https://my.telegram.org)
-3. Clone the repository and change into its directory in a Bash terminal with Docker and Git installed.
-
-This is a private repository. If Git prompts you, enter `kurumiZafkiel12` for `Username` and paste a **GitHub fine-grained personal access token** into the `Password` prompt. When creating the token, limit **Repository access** to `MeguminParseBot` and grant **Contents** **Read-only** access. The terminal hides the characters as you paste. Press Enter to submit. [Create a GitHub token](https://github.com/settings/personal-access-tokens/new) · [GitHub HTTPS authentication](https://docs.github.com/en/get-started/git-basics/about-remote-repositories#cloning-with-https-urls)
+3. In a Bash terminal with Docker and Git installed, clone the public repository and change into its directory. GitHub sign-in is optional.
 
 ```bash
 git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot
