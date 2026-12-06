@@ -1,6 +1,6 @@
 [project]
 name = "megumin-parse-bot"
-version = "0.1.0"
+version = "0.0.1"
 description = "Megumin, a multi-platform Telegram link parser"
 readme = "README.md"
 requires-python = ">=3.12"
