@@ -71,8 +71,8 @@ Telegram 多平台链接解析机器人。
 ### 首次交互式部署
 
 1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
-2. 登录 Telegram 的开发者页面，在 **API development tools** 获取 `API_ID` 和 `API_HASH`。 [打开 my.telegram.org](https://my.telegram.org)
-3. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。它会匿名下载发布好的镜像，再提示你输入 Telegram 凭据。API Hash 和 Bot Token 输入时会隐藏。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
+2. 登录 Telegram 开发者页面，在 **API development tools** 获取纯数字的 `API_ID` 和对应的 `API_HASH`。慧慧通过 MTProto 连接 Telegram，需要这两个应用凭据和 Bot Token。 [打开 my.telegram.org](https://my.telegram.org)
+3. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。拉取镜像后，先粘贴 BotFather 给的 Bot Token，再依次输入开发者页面上的 API ID 和 API Hash。三次输入都不会回显，输完按回车。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
 
 ```bash
 (
@@ -80,15 +80,24 @@ Telegram 多平台链接解析机器人。
   image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
   docker pull "$image"
 
-  read -rp 'Telegram API ID: ' API_ID
-  read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
-  read -rsp 'Bot Token: ' BOT_TOKEN; printf '\n'
-  read -rp '管理员数字 ID（可选，逗号分隔）: ' ADMIN_IDS
-
-  if ! [[ "$API_ID" =~ ^[0-9]+$ && -n "$API_HASH" && "$BOT_TOKEN" =~ ^[0-9]+:.+$ ]]; then
-    printf '请检查 API ID、API Hash 和 Bot Token。\n' >&2
+  read -rsp 'BotFather 的 Bot Token: ' BOT_TOKEN; printf '\n'
+  if ! [[ "$BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then
+    printf '请填写 BotFather 提供的完整 Bot Token。\n' >&2
     exit 1
   fi
+
+  read -rsp 'my.telegram.org 的 API ID（纯数字）: ' API_ID; printf '\n'
+  if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
+    printf 'API ID 是 my.telegram.org 显示的纯数字应用编号。\n' >&2
+    exit 1
+  fi
+
+  read -rsp 'my.telegram.org 的 API Hash: ' API_HASH; printf '\n'
+  if [[ -z "$API_HASH" || "$API_HASH" == *:* ]]; then
+    printf '请填写 my.telegram.org 上与 API ID 对应的 API Hash。\n' >&2
+    exit 1
+  fi
+  read -rp '管理员数字 ID（可选，逗号分隔）: ' ADMIN_IDS
 
   export API_ID API_HASH BOT_TOKEN ADMIN_IDS
   docker run -d --name megumin-parse-bot --restart unless-stopped \

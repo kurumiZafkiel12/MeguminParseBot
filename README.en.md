@@ -70,8 +70,8 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
 ### Interactive first-time setup
 
 1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
-2. Sign in to Telegram's developer portal and use **API development tools** to obtain the API ID and hash. [Open my.telegram.org](https://my.telegram.org)
-3. On a Linux x86-64 server with Docker, paste the following block into Bash. It pulls the release image anonymously and then prompts for your Telegram credentials. The API hash and bot token are hidden as you type. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
+2. Sign in to Telegram's developer portal and use **API development tools** to obtain the numeric API ID and its API hash. The bot connects via MTProto, which requires both application credentials along with the bot token. [Open my.telegram.org](https://my.telegram.org)
+3. On a Linux x86-64 server with Docker, paste the following block into Bash. After the image pulls, enter the BotFather token first, followed by the API ID and hash from the developer portal. The terminal hides all three inputs. Press Enter after each one. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
 
 ```bash
 (
@@ -79,15 +79,24 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
   image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
   docker pull "$image"
 
-  read -rp 'Telegram API ID: ' API_ID
-  read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
-  read -rsp 'Bot Token: ' BOT_TOKEN; printf '\n'
-  read -rp 'Admin IDs (optional, comma-separated): ' ADMIN_IDS
-
-  if ! [[ "$API_ID" =~ ^[0-9]+$ && -n "$API_HASH" && "$BOT_TOKEN" =~ ^[0-9]+:.+$ ]]; then
-    printf 'Check your API ID, API hash, and bot token.\n' >&2
+  read -rsp 'Bot token from BotFather: ' BOT_TOKEN; printf '\n'
+  if ! [[ "$BOT_TOKEN" =~ ^[0-9]+:[A-Za-z0-9_-]+$ ]]; then
+    printf 'Enter the complete bot token from BotFather.\n' >&2
     exit 1
   fi
+
+  read -rsp 'API ID from my.telegram.org (digits only): ' API_ID; printf '\n'
+  if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
+    printf 'Enter the numeric application ID shown on my.telegram.org.\n' >&2
+    exit 1
+  fi
+
+  read -rsp 'API hash from my.telegram.org: ' API_HASH; printf '\n'
+  if [[ -z "$API_HASH" || "$API_HASH" == *:* ]]; then
+    printf 'Enter the API hash paired with your API ID on my.telegram.org.\n' >&2
+    exit 1
+  fi
+  read -rp 'Admin IDs (optional, comma-separated): ' ADMIN_IDS
 
   export API_ID API_HASH BOT_TOKEN ADMIN_IDS
   docker run -d --name megumin-parse-bot --restart unless-stopped \
