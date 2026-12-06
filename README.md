@@ -22,8 +22,10 @@ Telegram 多平台链接解析机器人。
 
 想在其他聊天里调用慧慧，可以选择这两种方式：
 
-- **内联模式**。在 BotFather 用 `/setinline` 启用，随后在聊天输入框键入 `@机器人用户名 链接`，点选结果发送。 [Telegram 内联模式说明](https://core.telegram.org/bots/inline)
+- **内联模式**。在 BotFather 用 `/setinline` 启用。要让选中的视频或音频自动上传，再用 `/setinlinefeedback` 开启结果回传并选择 100%。随后在聊天输入框键入 `@机器人用户名 链接`，点选结果发送。 [Telegram 内联模式说明](https://core.telegram.org/bots/inline)
 - **访客模式**。在 BotFather 小程序中启用 **Guest Mode**，然后在支持的聊天里发送 `@机器人用户名 链接`，慧慧会直接回复。 [Telegram 访客模式说明](https://core.telegram.org/bots/features#guest-bots)
+
+使用内联或访客模式发送需要现场上传的媒体前，先私聊慧慧发送 `/start`。慧慧会在私聊临时上传文件并清理临时消息，再把文件发到你选择的聊天。公共 Bot API 的新上传上限为照片 10 MB、其他文件 50 MB。大视频会分段，超限原文件和压缩包会提示上传限制。 [Telegram 文件限制](https://core.telegram.org/bots/api#sending-files)
 
 ## ✨ 功能特性
 
@@ -71,13 +73,12 @@ Telegram 多平台链接解析机器人。
 ### 首次交互式部署
 
 1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
-2. 登录 Telegram 开发者页面，在 **API development tools** 获取纯数字的 `API_ID` 和对应的 `API_HASH`。慧慧通过 MTProto 连接 Telegram，需要这两个应用凭据和 Bot Token。 [打开 my.telegram.org](https://my.telegram.org)
-3. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。拉取镜像后，先粘贴 BotFather 给的 Bot Token，再依次输入开发者页面上的 API ID 和 API Hash。三次输入都不会回显，输完按回车。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
+2. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。拉取镜像后，粘贴 BotFather 给的 Bot Token 并按回车，输入时不会回显。要用 `/admin`，可再填 Telegram 数字用户 ID。
 
 ```bash
 (
   set -e
-  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.2
   docker pull "$image"
 
   read -rsp 'BotFather 的 Bot Token: ' BOT_TOKEN; printf '\n'
@@ -86,29 +87,22 @@ Telegram 多平台链接解析机器人。
     exit 1
   fi
 
-  read -rsp 'my.telegram.org 的 API ID（纯数字）: ' API_ID; printf '\n'
-  if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
-    printf 'API ID 是 my.telegram.org 显示的纯数字应用编号。\n' >&2
-    exit 1
-  fi
-
-  read -rsp 'my.telegram.org 的 API Hash: ' API_HASH; printf '\n'
-  if [[ -z "$API_HASH" || "$API_HASH" == *:* ]]; then
-    printf '请填写 my.telegram.org 上与 API ID 对应的 API Hash。\n' >&2
-    exit 1
-  fi
   read -rp '管理员数字 ID（可选，逗号分隔）: ' ADMIN_IDS
 
-  export API_ID API_HASH BOT_TOKEN ADMIN_IDS
+  export BOT_TOKEN ADMIN_IDS
   docker run -d --name megumin-parse-bot --restart unless-stopped \
-    -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
+    -e BOT_TOKEN -e ADMIN_IDS \
     --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
     --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
     "$image"
 )
 ```
 
-凭据由终端交给容器，数据库、会话和日志保存在 Docker 卷中。启动后回到 Telegram 发送 `/start`，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。
+启动后回到 Telegram 发送 `/start`，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。如果已通过旧教程启动同名容器，可先停下并改名，再运行上面的命令，新容器会继续使用原有的 Docker 数据卷。
+
+```bash
+docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v001
+```
 
 ### 其他运行方式
 
@@ -128,11 +122,11 @@ uv run --locked bot.py
 
 ```dotenv
 # ✅ 必填
-API_ID=        # Telegram API ID，登录 https://my.telegram.org 获取
-API_HASH=      # Telegram API Hash，同上获取
 BOT_TOKEN=     # 机器人 Token，向 @BotFather 申请
 
 # 🔲 可选
+API_ID=        # 与 API_HASH 同时设置时启用 MTProto，留空使用 HTTP Bot API
+API_HASH=      # MTProto 应用 API Hash，登录 https://my.telegram.org 获取
 BOT_PROXY=     # Bot 连接 TG 使用的代理，例：http://127.0.0.1:7890
 ADMIN_IDS=     # 管理员的 TG 用户 ID，逗号分隔，例：123456789,987654321
                # 管理员可私聊使用 /admin 管理平台配置，并接收 Cookie 失效告警

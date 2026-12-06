@@ -24,8 +24,6 @@ jobs:
       - name: Test image
         run: |
           docker run --rm \
-            --env API_ID=1 \
-            --env API_HASH=offline-test \
             --env BOT_TOKEN=12345:offline-test \
             megumin-parse-bot:ci python -m pytest -q
 

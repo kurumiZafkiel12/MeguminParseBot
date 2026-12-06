@@ -122,16 +122,18 @@ class PersistentCache:
         stale_after: timedelta = timedelta(days=7),
         evict_batch_size: int = 100,
         disable: bool = False,
+        namespace: str = "",
     ):
         self.logger = logger.bind(name="PersistentCache")
         self._max_entries = max_entries
         self._stale_after = stale_after
         self._evict_batch_size = evict_batch_size
         self._disable = disable
+        self._namespace = namespace
 
-    @staticmethod
-    def _make_key(url: str) -> str:
-        return hashlib.sha256(url.encode("utf-8")).hexdigest()
+    def _make_key(self, url: str) -> str:
+        value = f"{self._namespace}\0{url}" if self._namespace else url
+        return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
     @staticmethod
     def _now() -> datetime:
@@ -198,4 +200,7 @@ class PersistentCache:
 
 
 parse_cache = TTLCache(ttl=5 * 60, maxsize=1000)  # 解析结果缓存 5 分钟
-persistent_cache = PersistentCache(max_entries=bs.cache_max_entries, disable=bs.cache_disabled)
+persistent_cache = PersistentCache(
+    max_entries=bs.cache_max_entries, disable=bs.cache_disabled,
+    namespace="" if bs.use_mtproto else f"bot-api:{bs.bot_session_name}",
+)

@@ -20,8 +20,10 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
 | `/cfg` | Choose the default parsing mode and change other preferences |
 | `/admin` | Manage platform cookies and proxies in a private chat, as an administrator |
 
-- **Inline mode.** Enable `/setinline` in BotFather, type `@BotUsername <link>` in a chat's input field, then select a result to send. [Telegram inline mode documentation](https://core.telegram.org/bots/inline)
+- **Inline mode.** Enable `/setinline` in BotFather. Set `/setinlinefeedback` to 100% to upload selected video and audio results. Type `@BotUsername <link>` in the chat's input field, then select a result to send. [Telegram inline mode documentation](https://core.telegram.org/bots/inline)
 - **Guest mode.** Enable **Guest Mode** in the BotFather Mini App, then send `@BotUsername <link>` in a supported chat to get a reply from the bot. [Telegram guest mode documentation](https://core.telegram.org/bots/features#guest-bots)
+
+Send `/start` in the bot's private chat before using inline or guest mode with media that needs an upload. The bot uploads it briefly in that chat, removes the temporary message, and sends the result to the chat you chose. The public Bot API caps new uploads at 10 MB for photos and 50 MB for other files. Large videos are split. Original files and archives above the cap produce an upload-limit message. [Telegram file limits](https://core.telegram.org/bots/api#sending-files)
 
 ## ✨ Features
 
@@ -70,13 +72,12 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
 ### Interactive first-time setup
 
 1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
-2. Sign in to Telegram's developer portal and use **API development tools** to obtain the numeric API ID and its API hash. The bot connects via MTProto, which requires both application credentials along with the bot token. [Open my.telegram.org](https://my.telegram.org)
-3. On a Linux x86-64 server with Docker, paste the following block into Bash. After the image pulls, enter the BotFather token first, followed by the API ID and hash from the developer portal. The terminal hides all three inputs. Press Enter after each one. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
+2. On a Linux x86-64 server with Docker, paste the following block into Bash. After the image pulls, paste your BotFather token and press Enter. The terminal hides the token as you enter it. To use `/admin`, you can also enter your numeric Telegram user ID.
 
 ```bash
 (
   set -e
-  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.2
   docker pull "$image"
 
   read -rsp 'Bot token from BotFather: ' BOT_TOKEN; printf '\n'
@@ -85,29 +86,22 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
     exit 1
   fi
 
-  read -rsp 'API ID from my.telegram.org (digits only): ' API_ID; printf '\n'
-  if ! [[ "$API_ID" =~ ^[0-9]+$ ]]; then
-    printf 'Enter the numeric application ID shown on my.telegram.org.\n' >&2
-    exit 1
-  fi
-
-  read -rsp 'API hash from my.telegram.org: ' API_HASH; printf '\n'
-  if [[ -z "$API_HASH" || "$API_HASH" == *:* ]]; then
-    printf 'Enter the API hash paired with your API ID on my.telegram.org.\n' >&2
-    exit 1
-  fi
   read -rp 'Admin IDs (optional, comma-separated): ' ADMIN_IDS
 
-  export API_ID API_HASH BOT_TOKEN ADMIN_IDS
+  export BOT_TOKEN ADMIN_IDS
   docker run -d --name megumin-parse-bot --restart unless-stopped \
-    -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
+    -e BOT_TOKEN -e ADMIN_IDS \
     --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
     --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
     "$image"
 )
 ```
 
-The terminal passes credentials to the container. Docker volumes retain the database, session, and logs. Send `/start` in Telegram, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`.
+Send `/start` in Telegram, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`. If a container with the same name is already running from the old guide, stop and rename it before running the block above. The new container uses the existing Docker volumes.
+
+```bash
+docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v001
+```
 
 ### Other ways to run the bot
 
@@ -127,11 +121,11 @@ uv run --locked bot.py
 
 ```dotenv
 # ✅ Required
-API_ID=        # Telegram API ID; obtain it at https://my.telegram.org
-API_HASH=      # Telegram API Hash; obtain it at the same place
 BOT_TOKEN=     # Bot token; create one via @BotFather
 
 # 🔲 Optional
+API_ID=        # Set along with API_HASH to use MTProto. Leave both empty for HTTP Bot API.
+API_HASH=      # MTProto application hash from https://my.telegram.org
 BOT_PROXY=     # Proxy for the bot's Telegram connection, e.g. http://127.0.0.1:7890
 ADMIN_IDS=     # Telegram user IDs of admins, comma-separated, e.g. 123456789,987654321
                # Admins can use /admin in private chat to manage platform config and receive cookie failure alerts

@@ -4,7 +4,7 @@ from typing import Any
 
 from easy_ai18n import PreLocaleSelector
 from pyrogram import Client
-from pyrogram.errors import FloodWait, Forbidden, SlowmodeWait
+from pyrogram.errors import FloodWait, Forbidden, MessageNotModified, SlowmodeWait
 from pyrogram.types import LinkPreviewOptions, Message
 
 from core import bs
@@ -15,6 +15,7 @@ from plugins.helpers import format_label
 from plugins.parse.sender import MessageSender
 from repo.settings import SettingsConfig
 from services import SettingsService, StatusReporter
+from telegram_http.client import HttpClient
 
 logger = logger.bind(name="ParseReporter")
 
@@ -150,8 +151,11 @@ class InlineStatusReporter(StatusReporter):
 
     async def _edit_inline_text(self, **kwargs: Any) -> None:
         try:
-            await self._cli.edit_inline_text(**kwargs)
-        except (FloodWait, SlowmodeWait, TimeoutError):
+            if isinstance(self._cli, HttpClient):
+                await self._cli.edit_inline_caption(**kwargs)
+            else:
+                await self._cli.edit_inline_text(**kwargs)
+        except (FloodWait, SlowmodeWait, TimeoutError, MessageNotModified):
             pass
         except Forbidden as e:
             logger.warning(f"消息发送失败, Bot 无权限: {e}")

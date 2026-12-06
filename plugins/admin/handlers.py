@@ -34,6 +34,7 @@ from plugins.admin.render import (
 )
 from plugins.helpers import format_label
 from services import ParseService, UserService, cookie_health, platform_config_service
+from telegram_http.client import HttpClient
 
 PROXY_TEST_URL = "https://cp.cloudflare.com/generate_204"
 MAX_INPUT_FILE_SIZE = 1024 * 1024
@@ -317,12 +318,14 @@ async def _send_prompt(cli: Client, cq: CallbackQuery, _t: PreLocaleSelector, ac
 
 async def _prompt(cli: Client, _t: PreLocaleSelector, pending: PendingInput, error: str | None = None) -> None:
     text = f"❌ {error}\n\n{pending.prompt}" if error else pending.prompt
+    if isinstance(cli, HttpClient):
+        text = f"{text}\n\n↩ {_t('请回复这条消息')}"
     m = await cli.send_message(
         pending.panel_chat_id,
         text,
         reply_markup=InlineKeyboardMarkup(
             [[InlineKeyboardButton(_t("取消"), callback_data=cb("cancel"))]],
-            force_reply=True,
+            force_reply=not isinstance(cli, HttpClient),
         ),
     )
     if m:

@@ -35,6 +35,7 @@ from repo.settings import SettingsConfig
 from services import ParseService, SettingsService, UserService
 from services.cache import CacheEntry, parse_cache, persistent_cache
 from services.pipeline import ParsePipeline, PipelineResult, StatusReporter
+from telegram_http.client import HttpClient
 from utils.helpers import to_list, with_request_id
 
 logger = logger.bind(name="GuestParse")
@@ -69,7 +70,7 @@ async def call_guest_parse(cli: Client, message: Message) -> None:
         config = await SettingsService(session).get_config_by_user(from_user)
         _t = t_[lang]
 
-    responder = _GuestResponder(cli, message.guest_query_id)
+    responder = _GuestResponder(cli, message.guest_query_id, from_user)
     query = _resolve_query(cli, message)
     logger.info(f"收到游客解析请求: query={query}, from_user={from_user}")
     if query is None:
@@ -96,9 +97,10 @@ async def call_guest_parse(cli: Client, message: Message) -> None:
 class _GuestResponder:
     """query_id 单次有效(失败也消耗): 整个请求只允许一次 SetBotGuestChatResult"""
 
-    def __init__(self, cli: Client, guest_query_id: str) -> None:
+    def __init__(self, cli: Client, guest_query_id: str, owner_id: int) -> None:
         self._cli = cli
         self._query_id = guest_query_id
+        self._owner_id = owner_id
         self.answered = False
 
     async def answer(
@@ -111,6 +113,9 @@ class _GuestResponder:
             logger.warning("guest: 已回复过, 忽略重复回复")
             return
         self.answered = True
+        if isinstance(self._cli, HttpClient):
+            await self._cli.answer_guest_result(self._query_id, result, self._owner_id, fallback)
+            return
         try:
             written = await result.write(self._cli)
         except Exception as e:

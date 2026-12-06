@@ -17,8 +17,8 @@ class BotSettings(BaseSettings):
     )
 
     bot_token: str = Field(...)
-    api_id: str = Field(...)
-    api_hash: str = Field(...)
+    api_id: str | None = Field(default=None)
+    api_hash: str | None = Field(default=None)
     bot_proxy: str | None = Field(default=None)
     data_path: Path = Field(default=Path("data"))
     language: str = Field(default="zh-hans")
@@ -46,6 +46,8 @@ class BotSettings(BaseSettings):
 
     def model_post_init(self, __context: Any) -> None:
         """模型初始化后的操作"""
+        if bool(self.api_id) != bool(self.api_hash):
+            raise ValueError("API_ID 和 API_HASH 必须成对设置；仅用 Bot Token 时请留空两项")
         self.sessions_path.mkdir(parents=True, exist_ok=True)
         self.config_path.mkdir(parents=True, exist_ok=True)
 
@@ -64,6 +66,10 @@ class BotSettings(BaseSettings):
     @property
     def bot_session_name(self) -> str:
         return f"bot_{self.bot_token.split(':')[0]}"
+
+    @property
+    def use_mtproto(self) -> bool:
+        return bool(self.api_id and self.api_hash)
 
     @field_validator("bot_proxy", mode="before")
     @classmethod

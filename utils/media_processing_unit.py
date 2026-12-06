@@ -48,6 +48,7 @@ class MediaProcessingUnit:
         medium_threshold: int = 2,
         overlap: int = 100,
         logger: Callable = logger.info,
+        video_size_limit: int = TG_MAX_VIDEO_SIZE,
     ):
         self.output_dir = Path(output_dir)
         self.output_dir.mkdir(parents=True, exist_ok=True)
@@ -55,6 +56,7 @@ class MediaProcessingUnit:
         self.medium_threshold = medium_threshold
         self.overlap = overlap
         self.logger = logger
+        self.video_size_limit = video_size_limit
 
     # ------------------------------------------------------------------ #
     #  公共入口
@@ -286,9 +288,9 @@ class MediaProcessingUnit:
         video_size = source.stat().st_size
         self.logger(f"视频大小: {video_size / 1000 / 1000:.1f} MB ({video_size / 1024 / 1024:.1f} MiB)")
 
-        if video_size > self.TG_MAX_VIDEO_SIZE:
-            self.logger(f"视频超过 {self.TG_MAX_VIDEO_SIZE / 1000 / 1000:.0f} MB 限制，开始分割")
-            output_paths, output_dir = await self.split_video(source, self.output_dir, self.TG_MAX_VIDEO_SIZE)
+        if video_size > self.video_size_limit:
+            self.logger(f"视频超过 {self.video_size_limit / 1000 / 1000:.0f} MB 限制，开始分割")
+            output_paths, output_dir = await self.split_video(source, self.output_dir, self.video_size_limit)
             if converted:
                 os.remove(converted)
             return MediaProcessResult(output_paths=output_paths, temp_dir=output_dir)

@@ -56,6 +56,7 @@ from services import ParseService, SettingsService, UserService
 from services.cache import CacheEntry, CacheMediaType, parse_cache, persistent_cache
 from services.media import fetch_thumb, resolve_media_info
 from services.pipeline import ParsePipeline
+from telegram_http.client import HttpClient
 from utils.helpers import to_list, with_request_id
 
 logger = logger.bind(name="InlineParse")
@@ -195,7 +196,10 @@ async def inline_result_download(cli: Client, chosen_result: ChosenInlineResult)
                         height=height or 0,
                         supports_streaming=True,
                     )
-                await cli.edit_inline_media(inline_message_id, media=media)
+                if isinstance(cli, HttpClient):
+                    await cli.edit_inline_upload(inline_message_id, media, chosen_result.from_user.id)
+                else:
+                    await cli.edit_inline_media(inline_message_id, media=media)
             finally:
                 if thumb_path:
                     os.unlink(thumb_path)

@@ -8,6 +8,7 @@ from parsehub.types import AnyMediaFile, DownloadResult, ProgressUnit
 from parsehub.utils.media_info import MediaInfoReader
 from PIL import Image
 
+from core import bs
 from log import logger
 from utils.helpers import to_list
 from utils.media_processing_unit import MediaProcessingUnit
@@ -70,7 +71,10 @@ def progress(current: int, total: int, unit: ProgressUnit, _t: PreLocaleSelector
 async def process_media_files(download_result: DownloadResult) -> list[ProcessedMedia]:
     """对下载结果中的媒体文件进行处理，返回 ProcessedMedia 列表"""
     processed_dir = download_result.output_dir.joinpath("processed")
-    processor = MediaProcessingUnit(processed_dir, segment_height=1920, logger=logger.bind(name="MediaProcessor").debug)
+    processor = MediaProcessingUnit(
+        processed_dir, segment_height=1920, logger=logger.bind(name="MediaProcessor").debug,
+        video_size_limit=MediaProcessingUnit.TG_MAX_VIDEO_SIZE if bs.use_mtproto else 48_000_000,
+    )
     media_files = to_list(download_result.media)
     logger.debug(f"开始媒体处理: 文件数={len(media_files)}, output_dir={processed_dir}")
     processed_list: list[ProcessedMedia] = []
