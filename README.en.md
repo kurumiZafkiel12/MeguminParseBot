@@ -7,6 +7,22 @@ A multi-platform Telegram link parsing bot.
 Inspired by Megumin from KonoSuba. The Telegram display name is 慧慧.
 Based on [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88faa9a790cab3cef78d61c5f2f252) by 梓澪, under the [MIT License](LICENSE).
 
+## Use the bot in Telegram
+
+Once your instance is running, open its Telegram chat, tap **Start**, and send a public link from a supported platform. Send one of these commands to choose the output or open a menu.
+
+| Send to the bot | What it does |
+|---|---|
+| `/jx <link>` | Show a preview |
+| `/raw <link>` | Get the original file |
+| `/zip <link>` | Get a ZIP archive |
+| `/lang` | Tap a button to choose your language |
+| `/cfg` | Choose the default parsing mode and change other preferences |
+| `/admin` | Manage platform cookies and proxies in a private chat, as an administrator |
+
+- **Inline mode.** Enable `/setinline` in BotFather, type `@BotUsername <link>` in a chat's input field, then select a result to send. [Telegram inline mode documentation](https://core.telegram.org/bots/inline)
+- **Guest mode.** Enable **Guest Mode** in the BotFather Mini App, then send `@BotUsername <link>` in a supported chat to get a reply from the bot. [Telegram guest mode documentation](https://core.telegram.org/bots/features#guest-bots)
+
 ## ✨ Features
 
 - 🎬 **Multi-platform parsing** — Parse content from 20+ major platforms, including Douyin, Bilibili, YouTube,
@@ -51,35 +67,52 @@ Based on [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88f
 
 ## 🚀 Quick start
 
-1. In [BotFather](https://t.me/BotFather), use `/newbot`. Set the display name to 慧慧 and choose an available username ending in `bot`.
-2. Obtain `API_ID` and `API_HASH` from [my.telegram.org](https://my.telegram.org).
-3. Clone the repo, copy `.env.exa` to `.env`, then enter `BOT_TOKEN`, `API_ID`, and `API_HASH`. Set `ADMIN_IDS` if you want to use `/admin`.
+### Interactive first-time setup
 
-### Docker Compose
+1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
+2. Sign in to Telegram's developer portal and use **API development tools** to obtain the API ID and hash. [Open my.telegram.org](https://my.telegram.org)
+3. Clone the repository and change into its directory in a Bash terminal with Docker and Git installed.
 
 ```bash
-git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git
-cd MeguminParseBot
-cp .env.exa .env
-# Edit .env before starting the bot.
-docker compose up -d --build
-docker compose logs -f bot
+git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot
 ```
 
-In PowerShell, use `Copy-Item .env.exa .env`. Compose builds the current checkout and stores the database, session, and logs in Docker volumes.
+Paste the following block and answer the prompts. The API hash and bot token are hidden as you type. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
 
-### Run from source
+```bash
+(
+  set -e
+  docker build -t megumin-parse-bot:local .
 
-Install uv and put `ffmpeg` and `ffprobe` on PATH. YouTube parsing may also require Deno. After filling in `.env`, run:
+  read -rp 'Telegram API ID: ' API_ID
+  read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
+  read -rsp 'Bot Token: ' BOT_TOKEN; printf '\n'
+  read -rp 'Admin IDs (optional, comma-separated): ' ADMIN_IDS
+
+  if ! [[ "$API_ID" =~ ^[0-9]+$ && -n "$API_HASH" && "$BOT_TOKEN" =~ ^[0-9]+:.+$ ]]; then
+    printf 'Check your API ID, API hash, and bot token.\n' >&2
+    exit 1
+  fi
+
+  export API_ID API_HASH BOT_TOKEN ADMIN_IDS
+  docker run -d --name megumin-parse-bot --restart unless-stopped \
+    -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
+    --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
+    --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
+    megumin-parse-bot:local
+)
+```
+
+The terminal passes credentials to the container. Docker volumes retain the database, session, and logs. Send `/start` in Telegram, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`.
+
+### Other ways to run the bot
+
+Existing Compose deployments can keep using `docker-compose.yaml`. To run the source in a development environment, set the variables below, install uv, and put `ffmpeg` and `ffprobe` on PATH. YouTube parsing may also require Deno.
 
 ```bash
 uv sync --locked --python 3.12
 uv run --locked bot.py
 ```
-
-Send `/start` or a public link from a supported platform to test the bot. Enable inline mode with `/setinline` in BotFather to use `@BotUsername <link>`.
-
-To let the bot reply as a guest in chats it has not joined, turn on **Guest Mode** in the bot's settings in the BotFather Mini App. [Telegram guest mode documentation](https://core.telegram.org/bots/features#guest-bots)
 
 ## ⚙️ Configuration
 
@@ -107,8 +140,7 @@ changes take effect immediately, no restart required.
 
 #### 🛠️ Online Management
 
-1. Set `ADMIN_IDS` in `.env`
-2. Send `/admin` to the bot in a private chat to open the config panel
+From a Telegram account added as an administrator during setup, send `/admin` to the bot in a private chat.
 
 - **Global default proxies** — Set the default parser / downloader proxy pools
 - **Platform config** — Choose a proxy mode per platform (global / dedicated / direct) and manage dedicated proxy pools

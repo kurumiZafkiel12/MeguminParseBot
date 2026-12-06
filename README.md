@@ -7,6 +7,24 @@ Telegram 多平台链接解析机器人。
 名字取自《为美好的世界献上祝福！》里的惠惠，机器人显示名为「慧慧」。
 本项目基于 [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88faa9a790cab3cef78d61c5f2f252)，由梓澪发起，采用 [MIT 许可证](LICENSE)。
 
+## 在 Telegram 里用慧慧
+
+有自己的实例后，打开慧慧的私聊，点「开始」，再发一条 B 站、小红书等支持平台的公开链接。慧慧会回复解析结果。想指定这一条的输出形式，把命令和链接一起发：
+
+| 发给慧慧 | 作用 |
+|---|---|
+| `/jx <链接>` | 查看预览 |
+| `/raw <链接>` | 获取原文件 |
+| `/zip <链接>` | 打包成压缩包 |
+| `/lang` | 点按钮切换语言 |
+| `/cfg` | 点开设置，选「默认解析模式」或切换其他选项 |
+| `/admin` | 管理员在私聊中用按钮管理平台 Cookie 和代理 |
+
+想在其他聊天里调用慧慧，可以选择这两种方式：
+
+- **内联模式**。在 BotFather 用 `/setinline` 启用，随后在聊天输入框键入 `@机器人用户名 链接`，点选结果发送。 [Telegram 内联模式说明](https://core.telegram.org/bots/inline)
+- **访客模式**。在 BotFather 小程序中启用 **Guest Mode**，然后在支持的聊天里发送 `@机器人用户名 链接`，慧慧会直接回复。 [Telegram 访客模式说明](https://core.telegram.org/bots/features#guest-bots)
+
 ## ✨ 功能特性
 
 - 🎬 **多平台解析** — 抖音、B站、YouTube、小红书、Twitter 等 20+ 主流平台一站搞定
@@ -50,35 +68,52 @@ Telegram 多平台链接解析机器人。
 
 ## 🚀 快速开始
 
-1. 向 [BotFather](https://t.me/BotFather) 发送 `/newbot`，显示名填写「慧慧」，用户名选择 Telegram 尚未占用且以 `bot` 结尾的名称。
-2. 在 [my.telegram.org](https://my.telegram.org) 获取 `API_ID` 和 `API_HASH`。
-3. 克隆仓库，将 `.env.exa` 复制为 `.env`，在 `.env` 中填写 `BOT_TOKEN`、`API_ID` 和 `API_HASH`。可选填 `ADMIN_IDS` 以启用 `/admin`。
+### 首次交互式部署
 
-### Docker Compose
+1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
+2. 登录 Telegram 的开发者页面，在 **API development tools** 获取 `API_ID` 和 `API_HASH`。 [打开 my.telegram.org](https://my.telegram.org)
+3. 在装有 Docker 和 Git 的 Bash 终端克隆仓库并进入目录。
 
 ```bash
-git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git
-cd MeguminParseBot
-cp .env.exa .env
-# 编辑 .env 后再启动
-docker compose up -d --build
-docker compose logs -f bot
+git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot
 ```
 
-在 PowerShell 中可用 `Copy-Item .env.exa .env`。Compose 从仓库构建当前版本，并用 Docker 卷保存数据库、会话和日志。
+粘贴下面整段命令，按提示输入凭据。API Hash 和 Bot Token 输入时会隐藏。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
 
-### 源码运行
+```bash
+(
+  set -e
+  docker build -t megumin-parse-bot:local .
 
-安装 uv，并确保 `ffmpeg` 和 `ffprobe` 在 PATH 中。YouTube 解析还可能需要 Deno。填写 `.env` 后运行：
+  read -rp 'Telegram API ID: ' API_ID
+  read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
+  read -rsp 'Bot Token: ' BOT_TOKEN; printf '\n'
+  read -rp '管理员数字 ID（可选，逗号分隔）: ' ADMIN_IDS
+
+  if ! [[ "$API_ID" =~ ^[0-9]+$ && -n "$API_HASH" && "$BOT_TOKEN" =~ ^[0-9]+:.+$ ]]; then
+    printf '请检查 API ID、API Hash 和 Bot Token。\n' >&2
+    exit 1
+  fi
+
+  export API_ID API_HASH BOT_TOKEN ADMIN_IDS
+  docker run -d --name megumin-parse-bot --restart unless-stopped \
+    -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
+    --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
+    --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
+    megumin-parse-bot:local
+)
+```
+
+凭据由终端交给容器，数据库、会话和日志保存在 Docker 卷中。启动后回到 Telegram 发送 `/start`，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。
+
+### 其他运行方式
+
+已有 Compose 部署可以继续使用仓库中的 `docker-compose.yaml`。要在开发环境运行源码，先设置下文的环境变量，安装 uv，并将 `ffmpeg` 和 `ffprobe` 加入 PATH。YouTube 解析还可能需要 Deno。
 
 ```bash
 uv sync --locked --python 3.12
 uv run --locked bot.py
 ```
-
-启动后私聊「慧慧」，发送 `/start` 或一个支持平台的公开链接。要使用 `@机器人用户名 链接`，先在 BotFather 里通过 `/setinline` 开启内联模式。
-
-要让慧慧在未加入的聊天中作为访客回复，可在 BotFather 小程序的机器人设置中启用 **Guest Mode**。 [Telegram 访客模式说明](https://core.telegram.org/bots/features#guest-bots)
 
 ## ⚙️ 配置说明
 
@@ -105,8 +140,7 @@ ADMIN_IDS=     # 管理员的 TG 用户 ID，逗号分隔，例：123456789,9876
 
 #### 🛠️ 在线管理
 
-1. 在 `.env` 中填写 `ADMIN_IDS`
-2. 私聊 Bot 发送 `/admin` 打开配置面板
+使用部署时指定的管理员账号，私聊慧慧并发送 `/admin` 打开配置面板。
 
 - **全局默认代理** — 设置解析 / 下载的默认代理池
 - **平台配置** — 按平台选择代理模式（全局 / 专用 / 直连），管理专用代理池和 Cookie
