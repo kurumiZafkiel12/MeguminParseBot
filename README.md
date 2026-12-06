@@ -99,11 +99,22 @@ Telegram 多平台链接解析机器人。
 )
 ```
 
-启动后回到 Telegram，点「开始」打开魔法书，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。如果已通过旧教程启动同名容器，可先停下并改名，再运行上面的命令，新容器会继续使用原有的 Docker 数据卷。
+启动后回到 Telegram，点「开始」打开魔法书，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。
+
+### 保留数据升级
+
+如果你按旧版指南用 Bot Token 启动了 `megumin-parse-bot`，在同一台服务器的 Bash 里粘贴整段命令即可升级到 `v0.0.3`。脚本复用旧容器的 Token、管理员设置、数据卷和日志卷，整个过程无需重新输入。
 
 ```bash
-docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v002
+(
+  script=$(mktemp) || exit 1
+  trap 'rm -f -- "$script"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/kurumiZafkiel12/MeguminParseBot/main/scripts/upgrade.sh -o "$script" &&
+    bash "$script"
+)
 ```
+
+脚本先拉取镜像，再切换容器。新版通过 Telegram 启动检查后，旧容器会保留为 `megumin-parse-bot-before-v003`。如果新版启动失败，脚本会恢复旧容器。升级后在 Telegram 私聊发送「魔法书」即可打开新版菜单。
 
 ### 其他运行方式
 

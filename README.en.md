@@ -98,11 +98,22 @@ Send `/start` in the bot's private chat before using inline or guest mode with m
 )
 ```
 
-Tap **Start** in Telegram to open the spellbook, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`. If a container with the same name is already running from the old guide, stop and rename it before running the block above. The new container uses the existing Docker volumes.
+Tap **Start** in Telegram to open the spellbook, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`.
+
+### Upgrade in place
+
+If you deployed `megumin-parse-bot` with a bot token using the earlier guide, paste this block into Bash on the same server to upgrade to `v0.0.3`. The script reuses your token, admin settings, data volume, and log volume without prompting.
 
 ```bash
-docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v002
+(
+  script=$(mktemp) || exit 1
+  trap 'rm -f -- "$script"' EXIT
+  curl -fsSL https://raw.githubusercontent.com/kurumiZafkiel12/MeguminParseBot/main/scripts/upgrade.sh -o "$script" &&
+    bash "$script"
+)
 ```
+
+The script pulls the image before switching containers. After the new container passes its Telegram startup check, the old container stays stopped as `megumin-parse-bot-before-v003`. If startup fails, the script restores the old container. Send `魔法书` in a private Telegram chat to open the new menu.
 
 ### Other ways to run the bot
 
