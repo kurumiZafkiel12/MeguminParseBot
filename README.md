@@ -72,18 +72,13 @@ Telegram 多平台链接解析机器人。
 
 1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
 2. 登录 Telegram 的开发者页面，在 **API development tools** 获取 `API_ID` 和 `API_HASH`。 [打开 my.telegram.org](https://my.telegram.org)
-3. 在装有 Docker 和 Git 的 Bash 终端直接克隆公开仓库并进入目录。此步无需登录 GitHub。
-
-```bash
-git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot
-```
-
-粘贴下面整段命令，按提示输入凭据。API Hash 和 Bot Token 输入时会隐藏。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
+3. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。它会匿名下载发布好的镜像，再提示你输入 Telegram 凭据。API Hash 和 Bot Token 输入时会隐藏。要用 `/admin`，在最后一项输入你的 Telegram 数字用户 ID。
 
 ```bash
 (
   set -e
-  docker build -t megumin-parse-bot:local .
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
+  docker pull "$image"
 
   read -rp 'Telegram API ID: ' API_ID
   read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
@@ -100,7 +95,7 @@ git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminPa
     -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
     --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
     --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
-    megumin-parse-bot:local
+    "$image"
 )
 ```
 
@@ -108,7 +103,7 @@ git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminPa
 
 ### 其他运行方式
 
-已有 Compose 部署可以继续使用仓库中的 `docker-compose.yaml`。要在开发环境运行源码，先设置下文的环境变量，安装 uv，并将 `ffmpeg` 和 `ffprobe` 加入 PATH。YouTube 解析还可能需要 Deno。
+已有 Compose 部署可以继续使用仓库中的 `docker-compose.yaml`。要在开发环境运行源码，先克隆仓库、设置下文的环境变量、安装 uv，并将 `ffmpeg` 和 `ffprobe` 加入 PATH。YouTube 解析还可能需要 Deno。
 
 ```bash
 uv sync --locked --python 3.12

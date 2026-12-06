@@ -71,18 +71,13 @@ Once your instance is running, open its Telegram chat, tap **Start**, and send a
 
 1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
 2. Sign in to Telegram's developer portal and use **API development tools** to obtain the API ID and hash. [Open my.telegram.org](https://my.telegram.org)
-3. In a Bash terminal with Docker and Git installed, clone the public repository and change into its directory. GitHub sign-in is optional.
-
-```bash
-git clone https://github.com/kurumiZafkiel12/MeguminParseBot.git && cd MeguminParseBot
-```
-
-Paste the following block and answer the prompts. The API hash and bot token are hidden as you type. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
+3. On a Linux x86-64 server with Docker, paste the following block into Bash. It pulls the release image anonymously and then prompts for your Telegram credentials. The API hash and bot token are hidden as you type. To use `/admin`, enter your numeric Telegram user ID at the last prompt.
 
 ```bash
 (
   set -e
-  docker build -t megumin-parse-bot:local .
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.1
+  docker pull "$image"
 
   read -rp 'Telegram API ID: ' API_ID
   read -rsp 'Telegram API Hash: ' API_HASH; printf '\n'
@@ -99,7 +94,7 @@ Paste the following block and answer the prompts. The API hash and bot token are
     -e API_ID -e API_HASH -e BOT_TOKEN -e ADMIN_IDS \
     --mount type=volume,source=megumin-parse-bot_data,target=/app/data \
     --mount type=volume,source=megumin-parse-bot_logs,target=/app/logs \
-    megumin-parse-bot:local
+    "$image"
 )
 ```
 
@@ -107,7 +102,7 @@ The terminal passes credentials to the container. Docker volumes retain the data
 
 ### Other ways to run the bot
 
-Existing Compose deployments can keep using `docker-compose.yaml`. To run the source in a development environment, set the variables below, install uv, and put `ffmpeg` and `ffprobe` on PATH. YouTube parsing may also require Deno.
+Existing Compose deployments can keep using `docker-compose.yaml`. To run the source in a development environment, clone the repository, set the variables below, install uv, and put `ffmpeg` and `ffprobe` on PATH. YouTube parsing may also require Deno.
 
 ```bash
 uv sync --locked --python 3.12
