@@ -41,12 +41,16 @@ async def ocfg(cli: Client, msg: Message) -> None:
     await cfg_command(cli, msg, legacy=True)
 
 
-async def cfg_command(cli: Client, msg: Message, *, legacy: bool) -> None:
-    if not msg.from_user:
+async def cfg_command(cli: Client, msg: Message, *, legacy: bool, user_id: int | None = None) -> None:
+    if user_id is None:
+        if not msg.from_user:
+            return
+        user_id = msg.from_user.id
+    if not msg.chat:
         return
 
     async with get_session() as session:
-        lang = await UserService(session).get_lang(msg.from_user.id)
+        lang = await UserService(session).get_lang(user_id)
         _t = t_[lang]
 
     channel_ref = msg.command[1] if msg.command and msg.command[1:] else None
@@ -59,7 +63,7 @@ async def cfg_command(cli: Client, msg: Message, *, legacy: bool) -> None:
         await reply_cfg_panel(msg, _t, vm, legacy=legacy)
         return
 
-    options = await build_cfg_target_options(cli, msg, _t)
+    options = await build_cfg_target_options(cli, msg, _t, user_id)
     if not options:
         return
 

@@ -6,6 +6,7 @@ from pyrogram.enums import ButtonStyle
 from pyrogram.types import InlineKeyboardButton as Ikb
 from pyrogram.types import InlineKeyboardMarkup as Ikm
 
+from plugins.megumin import mode_label
 from plugins.settings.models import BOOL_SWITCHES, CfgAction, CfgCQData, CfgPage, SettingsViewModel
 from plugins.settings.target import cfg_callback_data
 from repo.settings import ParseMode
@@ -43,22 +44,16 @@ def build_cfg_target_markup(vm: SettingsViewModel) -> Ikm:
 
 def build_cfg_main_markup(_t: PreLocaleSelector, vm: SettingsViewModel) -> Ikm:
     rows: list[list[Ikb]] = []
-    mode_map = {
-        ParseMode.PREVIEW: "/jx",
-        ParseMode.RAW: "/raw",
-        ParseMode.ZIP: "/zip",
-    }
     if "default_mode" in vm.allowed_fields:
         rows.append([Ikb(_t("默认解析模式"), callback_data="placeholder", style=ButtonStyle.PRIMARY)])
         rows.append(
             [
                 Ikb(
-                    label,
+                    mode_label(value, _t.locale),
                     callback_data=cfg_callback_data(CfgAction.SET_MODE, value.value, vm.target),
                     style=ButtonStyle.PRIMARY if value == vm.config.default_mode else ButtonStyle.DEFAULT,
                 )
                 for value in ParseMode
-                for label in [mode_map[value]]
             ]
         )
 

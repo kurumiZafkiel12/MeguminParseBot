@@ -9,8 +9,6 @@ from pyrogram.types import (
     InputRichBlockButtons,
     InputRichBlockDetails,
     InputRichBlockDivider,
-    InputRichBlockList,
-    InputRichBlockListItem,
     InputRichBlockParagraph,
     InputRichBlockPhoto,
     InputRichBlockPreformatted,
@@ -26,12 +24,12 @@ from pyrogram.types import (
     RichTextItalic,
 )
 
-from plugins.helpers import COMMANDS, _r
+from plugins.helpers import _r
+from plugins.megumin import mode_label, voice
 from plugins.settings.models import (
     BOOL_SWITCH_MAP,
     EXPAND_MODE,
     EXPAND_PLATFORM,
-    MODE_DESC,
     PLATFORM_DESC,
     SWITCH_GROUPS,
     CfgAction,
@@ -218,19 +216,14 @@ def _split_table(
 
 def _right_cell(_t: PreLocaleSelector, vm: SettingsViewModel, code: str, expanded: str | None) -> RichText:
     if code == EXPAND_MODE:
-        mode_labels = {
-            ParseMode.PREVIEW: "/jx",
-            ParseMode.RAW: "/raw",
-            ParseMode.ZIP: "/zip",
-        }
         content: list[RichText] = []
-        for mode, label in mode_labels.items():
+        for mode in ParseMode:
             if content:
                 content.append(_r(" "))
             content.append(
                 RichTextButton(
                     _button(
-                        label,
+                        mode_label(mode, _t.locale),
                         cfg_callback_data(CfgAction.SET_MODE, mode.value, vm.target, expanded=expanded),
                         ButtonStyle.PRIMARY if vm.config.default_mode == mode else ButtonStyle.DEFAULT,
                     )
@@ -266,21 +259,12 @@ def _inline_code(text: str) -> RichText:
 
 def _expanded_blocks(_t: PreLocaleSelector, code: str) -> list[InputRichBlock]:
     if code == EXPAND_MODE:
-        return [
-            InputRichBlockParagraph(text=_r(MODE_DESC[_t.locale])),
-            InputRichBlockList(
-                items=[
-                    InputRichBlockListItem(
-                        blocks=[
-                            InputRichBlockParagraph(
-                                text=_r([RichTextCode(_r(f"/{command}")), " ", COMMANDS[command][_t.locale]])
-                            )
-                        ]
-                    )
-                    for command in ("jx", "raw", "zip")
-                ]
-            ),
-        ]
+        description = voice(
+            _t.locale, "直接发链接会用这里的默认输出。在魔法书里选模式，只影响下一条链接。",
+            "直接發連結會用這裡的預設輸出。在魔法書裡選模式，只影響下一條連結。",
+            "This is the default for links you send. Choosing a mode in the spellbook applies to your next link only.",
+        )
+        return [InputRichBlockParagraph(text=_r(description))]
     if code == EXPAND_PLATFORM:
         return [InputRichBlockParagraph(text=_r(PLATFORM_DESC[_t.locale]))]
     switch = BOOL_SWITCH_MAP[code]

@@ -7,6 +7,7 @@ from pyrogram.types import InlineKeyboardMarkup as Ikm
 from db import get_session
 from i18n import LANG_MAP, t_
 from plugins.helpers import format_label
+from plugins.megumin import voice
 from services import UserService
 
 
@@ -14,14 +15,17 @@ from services import UserService
 async def select_lang(_: Client, msg: Message) -> None:
     if not msg.from_user:
         return
+    await send_language_menu(msg, msg.from_user.id)
 
+
+async def send_language_menu(msg: Message, user_id: int) -> None:
     async with get_session() as session:
-        lang = await UserService(session).get_lang(msg.from_user.id)
+        lang = await UserService(session).get_lang(user_id)
 
     ikbs = [
         Ikb(
             v,
-            callback_data=f"lang|{msg.from_user.id}|{k}",
+            callback_data=f"lang|{user_id}|{k}",
             style=ButtonStyle.PRIMARY if k == lang else ButtonStyle.DEFAULT,
         )
         for k, v in LANG_MAP.items()
@@ -48,4 +52,9 @@ async def selected_lang(_: Client, cq: CallbackQuery) -> None:
     async with get_session() as session:
         user = await UserService(session).set_lang(cq.from_user.id, selected)
 
-    await cq.message.edit(format_label(t_[user.language_code](f"已切换为: {LANG_MAP[selected]}")))
+    label = LANG_MAP[selected]
+    text = voice(
+        user.language_code, f"语言切换完成！接下来用{label}咏唱。", f"語言切換完成！接下來用{label}詠唱。",
+        f"Language set to {label}. Now, where were we with that spell?",
+    )
+    await cq.message.edit(format_label(text))

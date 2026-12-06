@@ -5,6 +5,7 @@ from dataclasses import replace
 
 from parsehub.types import AniRef, RichTextParseResult
 from pyrogram import Client, filters
+from pyrogram.enums import ChatType
 from pyrogram.types import InputRichMessage, Message
 
 from core import bs
@@ -19,6 +20,7 @@ from plugins.filters import (
     via_me_filter,
 )
 from plugins.helpers import build_caption, create_richtext_telegraph, format_label
+from plugins.megumin import BOOK_TEXT, pending_spells, spell_key, voice
 from plugins.parse.context import GIF_ONLY_SKIP_DOWNLOAD_COUNT_THRESHOLD, ParseOptions, ParseRequest
 from plugins.parse.reporters import MessageStatusReporter, disable_progress_on_report_forbidden
 from plugins.parse.rich import build_rich_media_blocks, is_rich_media_result, rich_caption_blocks
@@ -54,12 +56,21 @@ def spawn(coro: Awaitable[None]) -> None:
     task.add_done_callback(_on_done)
 
 
+async def _waiting_for_link(_: object, __: Client, msg: Message) -> bool:
+    text = msg.text or msg.caption or ""
+    if not msg.from_user or not msg.chat or msg.chat.type != ChatType.PRIVATE:
+        return False
+    if not text or text.startswith("/") or BOOK_TEXT.fullmatch(text):
+        return False
+    return await pending_spells.get(spell_key(msg, msg.from_user.id)) is not None
+
+
 @Client.on_message(
     filters.command(["jx", "jxjx", "raw", "zip"])
     | (
         (filters.text | filters.caption)
         & ~via_me_filter
-        & platform_filter(True)
+        & (platform_filter(True) | filters.create(_waiting_for_link))
         & ~forwarded_from_bot_filter
         & allow_channel_auto_forward_parse_filter
     )
@@ -93,17 +104,39 @@ async def parse(cli: Client, msg: Message) -> None:
         if not text and msg.reply_to_message:
             text = msg.reply_to_message.text or msg.reply_to_message.caption or ""
         if not text:
-            await MessageSender(cli, msg, config).text(format_label(_t("请加上链接或回复一条消息")))
+            await MessageSender(cli, msg, config).text(
+                voice(
+                    lang,
+                    "咏唱还缺一个链接。发来，或者回复那条链接消息！",
+                    "詠唱還缺一個連結。發來，或者回覆那條連結訊息！",
+                    "My spell needs a link. Send one or reply to the message that has it!",
+                )
+            )
             return
     else:
         text = msg.text or msg.caption or ""
 
-    lines = text.strip().split()
-    urls = list({i for i in lines if ParseService().parser.get_platform(i)})[:10]
+    parser = ParseService().parser
+    urls = [
+        word
+        for word in dict.fromkeys(text.split())
+        if (platform := parser.get_platform(word)) and (msg.command or platform.id not in config.disabled_platforms)
+    ][:10]
 
     if not urls:
-        await MessageSender(cli, msg, config).text(format_label(_t("不支持的平台")))
+        await MessageSender(cli, msg, config).text(
+            voice(
+                lang,
+                "这条链接施不了法。试试 B 站、小红书等已启用平台的分享链接吧！",
+                "這條連結施不了法。試試 B 站、小紅書等已啟用平台的分享連結吧！",
+                "This link won't take my spell. Try a share link from an enabled platform!",
+            )
+        )
         return
+
+    if not msg.command and msg.from_user:
+        if (spell := await pending_spells.pop(spell_key(msg, msg.from_user.id))) is not None:
+            mode, bypass_cache = spell.mode, spell.bypass_cache
 
     custom_content = ""
     if len(urls) == 1 and config.custom_content and msg.text:

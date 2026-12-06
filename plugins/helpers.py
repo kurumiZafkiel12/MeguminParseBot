@@ -7,69 +7,32 @@ from html.parser import HTMLParser
 from typing import cast
 from urllib.parse import urlsplit
 
-from easy_ai18n import LocaleContent
 from markdown import markdown
 from parsehub import ParseHub, Platform
 from parsehub.types import AnyParseResult, RichTextParseResult
 from pyrogram import Client
+from pyrogram.enums import ButtonStyle
 from pyrogram.types import (
-    InputRichBlockDetails,
-    InputRichBlockList,
-    InputRichBlockListItem,
+    InputRichBlockButtons,
     InputRichBlockParagraph,
     InputRichBlockTable,
     InputRichMessage,
     Message,
     RichBlockTableCell,
+    RichMessageButton,
     RichText,
     RichTextBold,
-    RichTextCode,
     RichTextUrl,
 )
 
 from i18n import t_
 from log import logger
-from repo.settings import SettingsConfig
+from plugins.megumin import mode_label, voice
+from repo.settings import ParseMode, SettingsConfig
 from utils.converter import clean_article_html
 from utils.ph import Telegraph
 
 logger = logger.bind(name="Helpers")
-
-COMMANDS = {
-    "start": t_("开始"),
-    "jx": t_("解析并预览内容"),
-    "raw": t_("发送原文件, 避免画质压缩"),
-    "zip": t_("打包发送, 附带解析信息"),
-    "jxjx": t_("绕过缓存解析"),
-    "lang": t_("语言"),
-    "cfg": t_("配置"),
-    "ocfg": t_("旧版配置菜单"),
-}
-
-ADMIN_COMMANDS = {
-    "admin": t_("平台配置"),
-}
-
-
-def build_start_text() -> LocaleContent:
-    return t_(
-        f"**发送分享链接以进行解析**\n\n"
-        f"**支持的平台:**\n"
-        f"<blockquote expandable>{get_supported_platforms()}</blockquote>\n\n"
-        f"**命令列表:**\n"
-        f"<blockquote expandable>"
-        f"/jx <链接> - 解析并预览内容\n"
-        f"/raw <链接> - 发送原文件, 避免画质压缩\n"
-        f"/zip <链接> - 打包发送, 附带解析信息\n"
-        f"/jxjx <链接> - 绕过缓存解析\n"
-        f"/lang - 语言\n"
-        f"/cfg - 配置\n"
-        f"/cfg <频道用户名/链接/id> - 频道配置\n"
-        f"/ocfg - 旧版配置菜单\n"
-        f"</blockquote>\n\n"
-        f"**开源地址: [GitHub](https://github.com/kurumiZafkiel12/MeguminParseBot)**"
-    )
-
 
 BOT_DISPLAY_NAME = "慧慧"
 GITHUB_REPO_URL = "https://github.com/kurumiZafkiel12/MeguminParseBot"
@@ -94,75 +57,55 @@ def _platform_table(lang: str) -> InputRichBlockTable:
     return InputRichBlockTable(cells=[header, *rows], is_bordered=True, is_striped=True)
 
 
-def build_help_rich_message(lang: str) -> InputRichMessage:
-    """以 RichMessage blocks 形式构建 /help 富文本文档"""
-    command_lines = [
-        ("jx", f" <{t_('链接')[lang]}>"),
-        ("raw", f" <{t_('链接')[lang]}>"),
-        ("zip", f" <{t_('链接')[lang]}>"),
-        ("jxjx", f" <{t_('链接')[lang]}>"),
-        ("lang", ""),
-        ("cfg", ""),
-    ]
-    command_items = [
-        InputRichBlockListItem(
-            blocks=[
-                InputRichBlockParagraph(
-                    _r(
-                        [
-                            RichTextCode(_r(f"/{cmd}")),
-                            f"{suffix} - {COMMANDS[cmd][lang]}",
-                        ]
-                    )
-                )
-            ]
-        )
-        for cmd, suffix in command_lines
-    ]
-    command_items.append(
-        InputRichBlockListItem(
-            blocks=[
-                InputRichBlockParagraph(
-                    _r(
-                        [
-                            RichTextCode(_r("/cfg")),
-                            f" <{t_('频道用户名/链接/id')[lang]}> - {t_('频道配置')[lang]}",
-                        ]
-                    )
-                )
-            ]
-        )
-    )
-    command_items.append(
-        InputRichBlockListItem(
-            blocks=[
-                InputRichBlockParagraph(
-                    _r(
-                        [
-                            RichTextCode(_r("/ocfg")),
-                            f" - {COMMANDS['ocfg'][lang]}",
-                        ]
-                    )
-                )
-            ]
-        )
-    )
+def book_button(label: str, action: str, *, style: ButtonStyle = ButtonStyle.DEFAULT) -> RichMessageButton:
+    return RichMessageButton(text=_r(label), callback_data=f"book|{action}", style=style)
 
+
+def build_help_rich_message(lang: str, *, can_admin: bool = False) -> InputRichMessage:
+    _t = t_[lang]
+    intro = voice(
+        lang,
+        "哼哼，我就是慧慧！把链接交给我吧，或者先选一种你想要的结果。",
+        "哼哼，我就是慧慧！把連結交給我吧，或者先選一種你想要的結果。",
+        "Hmph, Megumin here! Hand over a link, or pick how you want the result first.",
+    )
+    settings = [book_button(_t("配置"), "settings"), book_button(_t("语言"), "language")]
+    if can_admin:
+        settings.append(book_button(_t("平台配置"), "admin"))
     return InputRichMessage(
         blocks=[
-            InputRichBlockParagraph(text=_r(RichTextBold(_r(BOT_DISPLAY_NAME)))),
-            InputRichBlockParagraph(text=_r(t_("发送分享链接以进行解析")[lang])),
-            InputRichBlockDetails(
-                summary=_r(t_("支持的平台")[lang]),
-                blocks=[_platform_table(lang)],
+            InputRichBlockParagraph(_r(RichTextBold(_r(BOT_DISPLAY_NAME)))),
+            InputRichBlockParagraph(_r(intro)),
+            InputRichBlockButtons(
+                [
+                    book_button(
+                        mode_label(mode, lang),
+                        mode.value,
+                        style=ButtonStyle.PRIMARY if mode == ParseMode.PREVIEW else ButtonStyle.DEFAULT,
+                    )
+                    for mode in ParseMode
+                ]
             ),
-            InputRichBlockDetails(
-                summary=_r(t_("命令列表")[lang]),
-                blocks=[InputRichBlockList(items=command_items)],
+            InputRichBlockButtons(
+                [
+                    book_button(voice(lang, "重新解析", "重新解析", "Parse again"), "recast"),
+                    book_button(_t("支持的平台"), "platforms"),
+                ]
             ),
+            InputRichBlockButtons(settings),
+        ]
+    )
+
+
+def build_platforms_rich_message(lang: str) -> InputRichMessage:
+    return InputRichMessage(
+        blocks=[
+            InputRichBlockParagraph(_r(RichTextBold(_r(t_("支持的平台")[lang])))),
+            _platform_table(lang),
             InputRichBlockParagraph(
                 _r(RichTextBold(_r([t_("开源地址")[lang], ": ", RichTextUrl(_r("GitHub"), GITHUB_REPO_URL)])))
             ),
+            InputRichBlockButtons([book_button(voice(lang, "返回魔法书", "返回魔法書", "Back to spellbook"), "home")]),
         ]
     )
 
@@ -380,14 +323,6 @@ async def create_richtext_telegraph(cli: Client, parse_result: RichTextParseResu
     md = replace_url(parse_result.platform, parse_result.markdown_content)
     html = clean_article_html(markdown(md))
     return await create_telegraph_page(html, cli, parse_result)
-
-
-def get_supported_platforms() -> str:
-    text: list[str] = []
-    for i in ParseHub().get_platforms():
-        text.append(f"**{i['name']}** __({'__, __'.join(i['supported_types'])})__")
-    text.sort(reverse=True)
-    return "\n".join(text)
 
 
 def format_label(text: str) -> str:

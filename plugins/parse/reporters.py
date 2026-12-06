@@ -12,6 +12,7 @@ from db import get_session
 from log import logger
 from plugins.context import get_config_target
 from plugins.helpers import format_label
+from plugins.megumin import voice
 from plugins.parse.sender import MessageSender
 from repo.settings import SettingsConfig
 from services import SettingsService, StatusReporter
@@ -51,14 +52,20 @@ class MessageStatusReporter(StatusReporter):
     async def report(self, text: str) -> None:
         if self._config.noprogress:
             return
-        await self._edit_text(format_label(text))
+        chant = voice(self._t.locale, "咏唱中，稍等一下！", "詠唱中，稍等一下！", "I'm casting. Give me a moment!")
+        await self._edit_text(f"{format_label(chant)}\n{text}")
 
     async def report_error(self, stage: str, error: Exception) -> None:
         if self._config.hide_error:
             return
 
-        t = format_label(self._t(f"{stage}错误:"))
-        text = self._t(f"{t} \n```\n{error}```")
+        summary = voice(
+            self._t.locale,
+            f"唔……「{stage}」这一步卡住了。",
+            f"唔……「{stage}」這一步卡住了。",
+            f"Hmph… my spell got stuck at {stage}.",
+        )
+        text = f"{format_label(summary)}\n```\n{error}```"
         if bs.demo_mode:
             text += self._t("\n\n<b>问题反馈: @MisakaSisters</b>")
         await self._edit_text(
@@ -89,7 +96,7 @@ class MessageStatusReporter(StatusReporter):
             else:
                 if self._msg.text != text:
                     await self._msg.edit_text(text, **kwargs)
-        except (FloodWait, SlowmodeWait, TimeoutError):
+        except (FloodWait, SlowmodeWait, TimeoutError, MessageNotModified):
             pass
         except Forbidden as e:
             logger.warning(f"状态消息发送失败, Bot 无权限: {e}")
@@ -117,7 +124,8 @@ class InlineStatusReporter(StatusReporter):
         self._user_config = user_config
 
     async def report(self, text: str) -> None:
-        text = format_label(text)
+        chant = voice(self._t.locale, "咏唱中！", "詠唱中！", "I'm casting!")
+        text = f"{format_label(chant)} {text}"
         full = f"{self._caption}\n{text}" if self._caption else text
         if full == self._last_text:
             return
@@ -128,7 +136,13 @@ class InlineStatusReporter(StatusReporter):
         if self._user_config.hide_error:
             return
 
-        text = self._t(f"{format_label(f'{stage}错误:')} \n```\n{error}```")
+        summary = voice(
+            self._t.locale,
+            f"唔……「{stage}」这一步卡住了。",
+            f"唔……「{stage}」這一步卡住了。",
+            f"Hmph… my spell got stuck at {stage}.",
+        )
+        text = f"{format_label(summary)}\n```\n{error}```"
         if bs.demo_mode:
             text += self._t("\n\n<b>问题反馈: @MisakaSisters</b>")
         await self._edit_inline_text(

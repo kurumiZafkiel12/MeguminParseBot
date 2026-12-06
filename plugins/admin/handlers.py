@@ -7,6 +7,7 @@ import httpx
 from easy_ai18n import PreLocaleSelector
 from pydantic import AnyUrl
 from pyrogram import Client, filters
+from pyrogram.enums import ChatType
 from pyrogram.errors import MessageNotModified, RPCError
 from pyrogram.types import CallbackQuery, InlineKeyboardButton, InlineKeyboardMarkup, Message
 from yaml import safe_dump
@@ -83,9 +84,14 @@ async def _get_t(user_id: int) -> PreLocaleSelector:
 
 @Client.on_message(filters.command("admin") & filters.private & admin_filter)
 async def admin(_: Client, msg: Message) -> None:
-    if not msg.from_user:
+    if msg.from_user:
+        await send_admin_panel(msg, msg.from_user.id)
+
+
+async def send_admin_panel(msg: Message, user_id: int) -> None:
+    if not msg.chat or msg.chat.type != ChatType.PRIVATE or user_id not in bs.admin_ids:
         return
-    _t = await _get_t(msg.from_user.id)
+    _t = await _get_t(user_id)
     await msg.reply_rich(rich_message=build_page(_t, HOME))
 
 

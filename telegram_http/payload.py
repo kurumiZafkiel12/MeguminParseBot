@@ -61,7 +61,8 @@ def serialize(value: Any, files: dict[str, Path | IOBase], field: str = "") -> A
         return [serialize(item, files) for item in value]
 
     fields = value if isinstance(value, dict) else object_fields(value)
-    if isinstance(value, (types.InlineKeyboardButton, types.RichMessageButton)) and value.style.name == "DEFAULT":
+    button_types = (types.KeyboardButton, types.InlineKeyboardButton, types.RichMessageButton)
+    if isinstance(value, button_types) and value.style.name == "DEFAULT":
         fields.pop("style", None)
     if isinstance(value, types.InlineKeyboardMarkup) and value.force_reply:
         return {"force_reply": True, "selective": True}

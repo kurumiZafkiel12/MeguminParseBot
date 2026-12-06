@@ -47,9 +47,9 @@ from plugins.helpers import (
     BOT_DISPLAY_NAME,
     build_caption,
     build_caption_by_str,
-    build_start_text,
     create_richtext_telegraph,
 )
+from plugins.megumin import voice
 from plugins.parse.reporters import InlineStatusReporter
 from repo.settings import SettingsConfig
 from services import ParseService, SettingsService, UserService
@@ -100,7 +100,12 @@ async def inline_parse_tip(_: Client, inline_query: InlineQuery) -> None:
             title=f"{BOT_DISPLAY_NAME} · {_t('聚合解析')}",
             description=_t("请在聊天框输入链接"),
             input_message_content=InputTextMessageContent(
-                f"**{BOT_DISPLAY_NAME}**\n\n{build_start_text()[lang]}",
+                voice(
+                    lang,
+                    "链接跟在我的用户名后面，这点小魔法就包在慧慧身上！",
+                    "連結跟在我的使用者名稱後面，這點小魔法就包在慧慧身上！",
+                    "Type a share link after my username and leave the magic to Megumin!",
+                ),
                 link_preview_options=LinkPreviewOptions(is_disabled=True),
             ),
             thumb_url=SEARCH_ICON,

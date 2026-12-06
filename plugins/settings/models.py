@@ -243,5 +243,4 @@ SWITCH_GROUPS = (
 )
 EXPAND_MODE = "mode"
 EXPAND_PLATFORM = "plat"
-MODE_DESC = t_("直接发送链接时使用的解析方式，使用命令时以命令为准。")
 PLATFORM_DESC = t_("关闭后，发送该平台的链接不会被自动解析。")

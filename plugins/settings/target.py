@@ -19,8 +19,10 @@ from services.settings import (
 )
 
 
-async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelector) -> list[CfgTargetOption]:
-    if not msg.from_user or not msg.chat:
+async def build_cfg_target_options(
+    cli: Client, msg: Message, _t: PreLocaleSelector, user_id: int
+) -> list[CfgTargetOption]:
+    if not msg.chat:
         return []
 
     chat_id = msg.chat.id
@@ -32,7 +34,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
             CfgTargetOption(
                 _t("个人配置"),
                 CfgScopeCode.USER,
-                UserSettingsTarget(telegram_user_id=msg.from_user.id),
+                UserSettingsTarget(telegram_user_id=user_id),
             )
         ]
 
@@ -40,7 +42,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
         await msg.reply(format_label(_t("请在私聊, 群组, 话题发送 `/cfg` 或使用 `/cfg <频道用户名/链接/id>` 进行配置")))
         return []
 
-    is_admin = await is_chat_admin(cli, chat_id, msg.from_user.id)
+    is_admin = await is_chat_admin(cli, chat_id, user_id)
     if thread_id:
         if is_admin:
             return [
@@ -52,7 +54,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
                 CfgTargetOption(
                     _t("个人配置"),
                     CfgScopeCode.USER,
-                    UserSettingsTarget(telegram_user_id=msg.from_user.id),
+                    UserSettingsTarget(telegram_user_id=user_id),
                 ),
                 CfgTargetOption(
                     _t("话题内个人配置"),
@@ -60,7 +62,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
                     ForumTopicMemberSettingsTarget(
                         telegram_chat_id=chat_id,
                         telegram_thread_id=thread_id,
-                        telegram_user_id=msg.from_user.id,
+                        telegram_user_id=user_id,
                     ),
                 ),
             ]
@@ -68,7 +70,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
             CfgTargetOption(
                 _t("个人配置"),
                 CfgScopeCode.USER,
-                UserSettingsTarget(telegram_user_id=msg.from_user.id),
+                UserSettingsTarget(telegram_user_id=user_id),
             ),
             CfgTargetOption(
                 _t("话题内个人配置"),
@@ -76,7 +78,7 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
                 ForumTopicMemberSettingsTarget(
                     telegram_chat_id=chat_id,
                     telegram_thread_id=thread_id,
-                    telegram_user_id=msg.from_user.id,
+                    telegram_user_id=user_id,
                 ),
             ),
         ]
@@ -84,23 +86,23 @@ async def build_cfg_target_options(cli: Client, msg: Message, _t: PreLocaleSelec
     if is_admin:
         return [
             CfgTargetOption(_t("群组配置"), CfgScopeCode.GROUP, GroupSettingsTarget(telegram_chat_id=chat_id)),
-            CfgTargetOption(_t("个人配置"), CfgScopeCode.USER, UserSettingsTarget(telegram_user_id=msg.from_user.id)),
+            CfgTargetOption(_t("个人配置"), CfgScopeCode.USER, UserSettingsTarget(telegram_user_id=user_id)),
             CfgTargetOption(
                 _t("群内个人配置"),
                 CfgScopeCode.GROUP_MEMBER,
-                GroupMemberSettingsTarget(telegram_chat_id=chat_id, telegram_user_id=msg.from_user.id),
+                GroupMemberSettingsTarget(telegram_chat_id=chat_id, telegram_user_id=user_id),
             ),
         ]
     return [
         CfgTargetOption(
             _t("个人配置"),
             CfgScopeCode.USER,
-            UserSettingsTarget(telegram_user_id=msg.from_user.id),
+            UserSettingsTarget(telegram_user_id=user_id),
         ),
         CfgTargetOption(
             _t("群内个人配置"),
             CfgScopeCode.GROUP_MEMBER,
-            GroupMemberSettingsTarget(telegram_chat_id=chat_id, telegram_user_id=msg.from_user.id),
+            GroupMemberSettingsTarget(telegram_chat_id=chat_id, telegram_user_id=user_id),
         ),
     ]
 

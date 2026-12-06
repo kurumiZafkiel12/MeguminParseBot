@@ -10,12 +10,14 @@ from pyrogram.errors import FloodWait, Forbidden
 
 import bot
 from core.config import BotSettings
+from plugins import filters as bot_filters
 from plugins import lang, start
+from plugins.megumin import pending_spells
 from plugins.parse import guest, inline
 from plugins.parse import handlers as parsing
 from plugins.parse.sender import MessageSender
 from plugins.settings import handlers as settings
-from repo.settings import SettingsConfig
+from repo.settings import ParseMode, SettingsConfig
 from telegram_http.client import BotAPIError, HttpClient
 from telegram_http.updates import dispatch_update
 
@@ -134,7 +136,17 @@ def test_http_plugin_dispatch_rich_help_languages_and_settings(monkeypatch):
             await client.get_me()
             client.load_plugins()
             await dispatch_update(client, {"message": message("/start")})
-            await dispatch_update(client, {"message": message("/lang")})
+            await dispatch_update(
+                client,
+                {
+                    "callback_query": {
+                        "id": "open-language",
+                        "from": USER,
+                        "message": message(**{"from": BOT}),
+                        "data": "book|language",
+                    }
+                },
+            )
             await dispatch_update(
                 client,
                 {
@@ -146,7 +158,17 @@ def test_http_plugin_dispatch_rich_help_languages_and_settings(monkeypatch):
                     }
                 },
             )
-            await dispatch_update(client, {"message": message("/cfg")})
+            await dispatch_update(
+                client,
+                {
+                    "callback_query": {
+                        "id": "open-settings",
+                        "from": USER,
+                        "message": message(**{"from": BOT}),
+                        "data": "book|settings",
+                    }
+                },
+            )
             await dispatch_update(
                 client,
                 {
@@ -167,16 +189,96 @@ def test_http_plugin_dispatch_rich_help_languages_and_settings(monkeypatch):
     assert methods == [
         "getMe",
         "sendRichMessage",
+        "answerCallbackQuery",
         "sendMessage",
         "editMessageText",
+        "answerCallbackQuery",
         "sendRichMessage",
         "answerInlineQuery",
     ]
     assert calls[1][1]["rich_message"]["blocks"][0]["text"]["text"] == "慧慧"
-    assert calls[2][1]["reply_markup"]["inline_keyboard"]
-    assert "English" in calls[3][1]["text"]
-    assert calls[4][1]["reply_parameters"]["message_id"] == 10
-    assert calls[5][1]["results"][0]["type"] == "article"
+    assert "哼哼" in calls[1][1]["rich_message"]["blocks"][1]["text"]
+    assert calls[1][1]["rich_message"]["blocks"][2]["buttons"][0]["callback_data"] == "book|preview"
+    assert calls[1][1]["rich_message"]["blocks"][2]["buttons"][0]["style"] == "primary"
+    assert calls[1][1]["reply_markup"]["keyboard"] == [[{"text": "慧慧的魔法书"}]]
+    language_button = calls[3][1]["reply_markup"]["inline_keyboard"][0][0]
+    assert language_button["callback_data"].startswith("lang|42|")
+    assert "English" in calls[4][1]["text"]
+    assert calls[6][1]["reply_parameters"]["message_id"] == 10
+    assert calls[7][1]["results"][0]["type"] == "article"
+
+
+def test_spellbook_buttons_apply_only_to_next_supported_link(monkeypatch):
+    for module in (start, parsing, bot_filters):
+        monkeypatch.setattr(module, "get_session", fake_session)
+    for module in (start, parsing):
+        monkeypatch.setattr(module, "UserService", FakeUserService)
+    for module in (parsing, bot_filters):
+        monkeypatch.setattr(module, "SettingsService", FakeSettingsService)
+    sent = []
+    url = "https://www.bilibili.com/video/BV1xx411c7mD"
+
+    def request(req):
+        method = req.url.path.rsplit("/", 1)[-1]
+        data = json.loads(req.content)
+        sent.append((method, data))
+        if method == "answerCallbackQuery":
+            return ok(True)
+        return ok(message(data.get("text"), rich_message=data.get("rich_message")))
+
+    async def run():
+        choices = asyncio.Queue()
+
+        async def deliver(req):
+            await choices.put((req.mode, req.bypass_cache))
+
+        monkeypatch.setattr(parsing, "_handle_parse_request", deliver)
+        client = HttpClient("12345:offline-test", transport=httpx.MockTransport(request))
+        async with client.http:
+            client.me = types.User(id=BOT["id"], username=BOT["username"])
+            client.load_plugins()
+
+            async def click(action, user=USER):
+                await dispatch_update(
+                    client,
+                    {
+                        "callback_query": {
+                            "id": action,
+                            "from": user,
+                            "data": f"book|{action}",
+                            "message": message(**{"from": BOT}),
+                        }
+                    },
+                )
+
+            async def links(text):
+                await dispatch_update(client, {"message": message(text)})
+
+            await pending_spells.pop("42:0:42")
+            await click("zip")
+            await links("这不是链接")
+            assert choices.empty()
+            assert "施不了法" in sent[-1][1]["text"]
+            await click("cancel:42", user={**USER, "id": 43})
+            assert sent[-1][1]["show_alert"]
+            await links(url)
+            assert await asyncio.wait_for(choices.get(), timeout=2) == (ParseMode.ZIP, False)
+            await links(url)
+            assert await asyncio.wait_for(choices.get(), timeout=2) == (ParseMode.PREVIEW, False)
+            await click("recast")
+            await click("cancel:42")
+            await links(url)
+            assert await asyncio.wait_for(choices.get(), timeout=2) == (ParseMode.PREVIEW, False)
+            await click("recast")
+            await links(url)
+            assert await asyncio.wait_for(choices.get(), timeout=2) == (ParseMode.PREVIEW, True)
+            await click("zip")
+            await links("魔法书")
+            assert sent[-1][0] == "sendRichMessage"
+            await links(url)
+            assert await asyncio.wait_for(choices.get(), timeout=2) == (ParseMode.PREVIEW, False)
+
+    asyncio.run(run())
 
 
 def test_http_parse_command_passes_local_file_to_sender(monkeypatch, tmp_path):

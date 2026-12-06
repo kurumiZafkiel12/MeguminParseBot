@@ -9,16 +9,17 @@ Telegram 多平台链接解析机器人。
 
 ## 在 Telegram 里用慧慧
 
-有自己的实例后，打开慧慧的私聊，点「开始」，再发一条 B 站、小红书等支持平台的公开链接。慧慧会回复解析结果。想指定这一条的输出形式，把命令和链接一起发：
+打开慧慧的私聊，点「开始」打开魔法书。直接贴链接会按默认方式解析。想指定下一条链接的输出，先点按钮再贴链接。
 
-| 发给慧慧 | 作用 |
+| 按钮 | 作用 |
 |---|---|
-| `/jx <链接>` | 查看预览 |
-| `/raw <链接>` | 获取原文件 |
-| `/zip <链接>` | 打包成压缩包 |
-| `/lang` | 点按钮切换语言 |
-| `/cfg` | 点开设置，选「默认解析模式」或切换其他选项 |
-| `/admin` | 管理员在私聊中用按钮管理平台 Cookie 和代理 |
+| 预览、原文件、打包 | 选择下一条链接的输出方式 |
+| 重新解析 | 对下一条链接跳过旧缓存 |
+| 支持的平台 | 查看可解析的网站和内容类型 |
+| 配置、语言 | 更改默认输出、解析设置或显示语言 |
+| 平台配置 | 管理员在私聊中管理 Cookie 和代理 |
+
+选完模式后可以点「取消」。在私聊底部点「慧慧的魔法书」可随时返回主菜单。升级后如果旧对话还没显示新按钮，发一次「魔法书」就能打开。
 
 想在其他聊天里调用慧慧，可以选择这两种方式：
 
@@ -73,12 +74,12 @@ Telegram 多平台链接解析机器人。
 ### 首次交互式部署
 
 1. 在 BotFather 发送 `/newbot`，把显示名设为「慧慧」，选一个尚未占用且以 `bot` 结尾的用户名。注册后复制 Bot Token。 [打开 BotFather](https://t.me/BotFather)
-2. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。拉取镜像后，粘贴 BotFather 给的 Bot Token 并按回车，输入时不会回显。要用 `/admin`，可再填 Telegram 数字用户 ID。
+2. 在装有 Docker 的 Linux x86-64 服务器上，用 Bash 粘贴下面整段命令。拉取镜像后，粘贴 BotFather 给的 Bot Token 并按回车，输入时不会回显。要开启管理员按钮，可再填 Telegram 数字用户 ID。
 
 ```bash
 (
   set -e
-  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.2
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.3
   docker pull "$image"
 
   read -rsp 'BotFather 的 Bot Token: ' BOT_TOKEN; printf '\n'
@@ -98,10 +99,10 @@ Telegram 多平台链接解析机器人。
 )
 ```
 
-启动后回到 Telegram 发送 `/start`，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。如果已通过旧教程启动同名容器，可先停下并改名，再运行上面的命令，新容器会继续使用原有的 Docker 数据卷。
+启动后回到 Telegram，点「开始」打开魔法书，再发一条公开链接。看启动日志可运行 `docker logs --tail 50 megumin-parse-bot`。如果已通过旧教程启动同名容器，可先停下并改名，再运行上面的命令，新容器会继续使用原有的 Docker 数据卷。
 
 ```bash
-docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v001
+docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v002
 ```
 
 ### 其他运行方式
@@ -134,11 +135,11 @@ ADMIN_IDS=     # 管理员的 TG 用户 ID，逗号分隔，例：123456789,9876
 
 ### 🌐 平台配置
 
-用于为各解析平台单独配置 **代理** 和 **Cookie**，推荐通过 `/admin` 在线管理，修改后立即生效，无需重启。
+用于为各解析平台单独配置 **代理** 和 **Cookie**。魔法书中的「平台配置」保存后立即生效。
 
 #### 🛠️ 在线管理
 
-使用部署时指定的管理员账号，私聊慧慧并发送 `/admin` 打开配置面板。
+使用部署时指定的管理员账号，私聊慧慧，在魔法书里点「平台配置」。
 
 - **全局默认代理** — 设置解析 / 下载的默认代理池
 - **平台配置** — 按平台选择代理模式（全局 / 专用 / 直连），管理专用代理池和 Cookie
@@ -180,7 +181,7 @@ ADMIN_IDS=     # 管理员的 TG 用户 ID，逗号分隔，例：123456789,9876
 <details>
 <summary>📄 手动编辑配置文件</summary>
 
-配置文件位于 `data/config/platform_config.yaml`，也可以直接编辑，修改后在 `/admin` 点「重载配置」或重启 Bot 生效。
+配置文件位于 `data/config/platform_config.yaml`。直接编辑后，可在「平台配置」里点「重载配置」，或重启机器人。
 
 ```yaml
 # ═══════════════════════ 全局默认代理 ═══════════════════════

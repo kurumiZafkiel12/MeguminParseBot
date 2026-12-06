@@ -9,16 +9,17 @@ Based on [ParseHubBot](https://github.com/z-mio/parse_hub_bot/tree/229f18c5cc88f
 
 ## Use the bot in Telegram
 
-Once your instance is running, open its Telegram chat, tap **Start**, and send a public link from a supported platform. Send one of these commands to choose the output or open a menu.
+Open the bot's private chat and tap **Start** to see the spellbook. Send a supported link directly to use the default mode, or tap a button first to set the output for your next link.
 
-| Send to the bot | What it does |
+| Button | What it does |
 |---|---|
-| `/jx <link>` | Show a preview |
-| `/raw <link>` | Get the original file |
-| `/zip <link>` | Get a ZIP archive |
-| `/lang` | Tap a button to choose your language |
-| `/cfg` | Choose the default parsing mode and change other preferences |
-| `/admin` | Manage platform cookies and proxies in a private chat, as an administrator |
+| Preview, Original file, ZIP archive | Choose the output for the next link |
+| Parse again | Bypass the cache for the next link |
+| Supported platforms | See available sites and content types |
+| Settings, Language | Change your default mode, parsing preferences, or language |
+| Platform settings | Manage cookies and proxies in a private chat as an administrator |
+
+After choosing a mode, you can tap **Cancel**. The **Megumin's spellbook** button at the bottom of the private chat reopens the main menu. If an existing chat has no button after upgrading, send `spellbook` to open it.
 
 - **Inline mode.** Enable `/setinline` in BotFather. Set `/setinlinefeedback` to 100% to upload selected video and audio results. Type `@BotUsername <link>` in the chat's input field, then select a result to send. [Telegram inline mode documentation](https://core.telegram.org/bots/inline)
 - **Guest mode.** Enable **Guest Mode** in the BotFather Mini App, then send `@BotUsername <link>` in a supported chat to get a reply from the bot. [Telegram guest mode documentation](https://core.telegram.org/bots/features#guest-bots)
@@ -72,12 +73,12 @@ Send `/start` in the bot's private chat before using inline or guest mode with m
 ### Interactive first-time setup
 
 1. Send `/newbot` to BotFather. Set the display name to 慧慧, choose an available username ending in `bot`, and copy the bot token. [Open BotFather](https://t.me/BotFather)
-2. On a Linux x86-64 server with Docker, paste the following block into Bash. After the image pulls, paste your BotFather token and press Enter. The terminal hides the token as you enter it. To use `/admin`, you can also enter your numeric Telegram user ID.
+2. On a Linux x86-64 server with Docker, paste the following block into Bash. After the image pulls, paste your BotFather token and press Enter. The terminal hides the token as you enter it. To enable the admin button, also enter your numeric Telegram user ID.
 
 ```bash
 (
   set -e
-  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.2
+  image=ghcr.io/kurumizafkiel12/meguminparsebot:v0.0.3
   docker pull "$image"
 
   read -rsp 'Bot token from BotFather: ' BOT_TOKEN; printf '\n'
@@ -97,10 +98,10 @@ Send `/start` in the bot's private chat before using inline or guest mode with m
 )
 ```
 
-Send `/start` in Telegram, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`. If a container with the same name is already running from the old guide, stop and rename it before running the block above. The new container uses the existing Docker volumes.
+Tap **Start** in Telegram to open the spellbook, then send a public link. To see startup logs, run `docker logs --tail 50 megumin-parse-bot`. If a container with the same name is already running from the old guide, stop and rename it before running the block above. The new container uses the existing Docker volumes.
 
 ```bash
-docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v001
+docker stop megumin-parse-bot && docker rename megumin-parse-bot megumin-parse-bot-v002
 ```
 
 ### Other ways to run the bot
@@ -133,12 +134,11 @@ ADMIN_IDS=     # Telegram user IDs of admins, comma-separated, e.g. 123456789,98
 
 ### 🌐 Platform Configuration
 
-Configure **proxies** and **cookies** for each parser platform. Managing them online with `/admin` is recommended —
-changes take effect immediately, no restart required.
+Configure **proxies** and **cookies** for each parser platform from **Platform settings**. Saved changes take effect immediately.
 
 #### 🛠️ Online Management
 
-From a Telegram account added as an administrator during setup, send `/admin` to the bot in a private chat.
+From a Telegram account added as an administrator during setup, tap **Platform settings** in the spellbook in a private chat.
 
 - **Global default proxies** — Set the default parser / downloader proxy pools
 - **Platform config** — Choose a proxy mode per platform (global / dedicated / direct) and manage dedicated proxy pools
@@ -185,7 +185,7 @@ Direct connection (no proxy)
 <summary>📄 Edit the config file manually</summary>
 
 The config file is located at `data/config/platform_config.yaml` and can also be edited directly. After editing, tap
-"Reload Configuration" in `/admin` or restart the bot to apply the changes.
+**Reload Configuration** in **Platform settings** or restart the bot to apply the changes.
 
 ```yaml
 # ═══════════════════════ Global default proxies ═══════════════════════
